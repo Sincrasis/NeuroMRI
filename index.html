@@ -1,21 +1,14 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NeuroMRI — МРТ головного мозга</title><link rel="stylesheet" href="style.css">
-<header><div class="wrap"><a class="brand" href="./"><i data-i="brain"></i>Neuro<span>MRI</span></a>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Введение в магнитно-резонансную томографию. Краткий курс для нейробиологов</title><link rel="stylesheet" href="style.css">
+<header hidden><div class="wrap"><a class="brand" href="#home"><i data-i="brain"></i>Neuro<span>MRI</span></a>
 <nav><button onclick="contents()"><i data-i="book-open"></i>Учебник</button><button onclick="atlas()"><i data-i="layers"></i>Клинический атлас</button><button onclick="glossary()"><i data-i="book-a"></i>Глоссарий</button></nav>
 <div class="tools"><button title="Поиск" onclick="searchAll()"><i data-i="search"></i></button><button title="Закладки" onclick="saved()"><i data-i="bookmark"></i></button><b></b><button onclick="editor()" title="Редактор"><i data-i="notebook-pen"></i><span>Редактор</span></button><button class="mobile" title="Меню" onclick="menu()"><i data-i="menu"></i></button></div></div></header>
-<div id="start">
-<div class="hero"><div class="wrap">
-<div class="intro"><div class="eyebrow"><i data-i="graduation-cap"></i>Интерактивное учебное пособие</div>
-<h1>МРТ головного<br> мозга</h1>
-<p>Пособие для студентов второго курса нейробиологии. Разберитесь, как строение нервной ткани, движение воды и кровоток влияют на МР-сигнал.</p>
-<div class="actions"><a class="submit" href="#topic-1">Начать обучение <i data-i="arrow-right"></i></a><a href="#contents"><i data-i="list"></i>Оглавление</a></div></div>
-<div class="scanbox"><div class="scanframe">
-<div class="corners"></div><img id="cover" src="brain2.png" alt="Аксиальный срез мозга">
-<span class="scaninfo">T1</span><button aria-label="Источник снимка" title="Источник снимка" onclick="coverInfo()"><i data-i="info"></i></button>
-</div>
-<div class="planes"><button onclick="turn(-1)" aria-label="Предыдущая плоскость"><i data-i="chevron-left"></i></button><span aria-live="polite" id="caption">Аксиальный срез</span><button onclick="turn(1)" aria-label="Следующая плоскость"><i data-i="chevron-right"></i></button></div>
-</div></div></div>
-<div class="wrap syllabus" id="contents"><div class="heading"><h2>Оглавление</h2><button id="expandAll" onclick="expandAll()">Развернуть всё</button></div>
-<div id="chapters"></div></div></div>
+<main id="start">
+<img class="nebula" src="nebula.png" alt="" fetchpriority="high">
+<button id="burger" aria-label="Оглавление" aria-haspopup="dialog" aria-controls="contents" aria-expanded="false" onclick="contents()">
+<svg width="38" height="32" viewBox="0 0 38 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M2 5H36M10 16H36M18 27H36"/></svg>
+</button>
+<h1>Введение в <span>магнитно-<wbr>резонансную</span> томографию. <em>Краткий курс для нейробиологов</em></h1>
+</main>
 <div id="reader" class="wrap" hidden></div>
 <main id="stroke" class="wrap" hidden>
 <div class="crumb"><button onclick="contents()">Учебник</button><i data-i="chevron-right"></i><button onclick="contents(3)">Клиническая нейровизуализация</button><i data-i="chevron-right"></i><button onclick="contents(3)">Сосудистые поражения</button></div>
@@ -48,4 +41,16 @@
 <div class="credit">ISLES 2022 <em>·</em> Случай № 0003 <em>·</em> <button onclick="sources()">Источник данных <i data-i="arrow-up-right"></i></button></div>
 </aside></div></main>
 <dialog><div class="head"><h2 id="heading"></h2><button onclick="dlg.close()" title="Закрыть"><i data-i="x"></i></button></div><div id="body"></div></dialog>
+<dialog id="contents" aria-labelledby="tocTitle">
+<div class="tocTop"><h2 id="tocTitle">Оглавление</h2><button aria-label="Закрыть оглавление" onclick="toc.close()" autofocus><i data-i="x"></i></button></div>
+<div class="tocTools"><button id="expandAll" onclick="expandAll()">Развернуть всё</button><button onclick="searchAll()"><i data-i="search"></i>Поиск</button></div>
+<div id="chapters"></div>
+<div class="tocLinks"><button onclick="atlas()">Клинический атлас</button><button onclick="glossary()">Глоссарий</button><button onclick="saved()">Закладки</button><button onclick="editor()">Редактор</button></div>
+</dialog>
+<div id="compare" hidden><div class="scanbox"><div class="scanframe">
+<div class="corners"></div><img id="cover" src="brain2.png" alt="Аксиальный срез мозга">
+<span class="scaninfo">T1</span><button aria-label="Источник снимка" title="Источник снимка" onclick="coverInfo()"><i data-i="info"></i></button>
+</div>
+<div class="planes"><button onclick="turn(-1)" aria-label="Предыдущая плоскость"><i data-i="chevron-left"></i></button><span aria-live="polite" id="caption">Аксиальный срез</span><button onclick="turn(1)" aria-label="Следующая плоскость"><i data-i="chevron-right"></i></button></div>
+</div></div>
 <script src="course.js"></script><script src="app.js"></script></html>
