@@ -67,9 +67,6 @@ function practice(i){
  if(viewer.classList.contains('big'))$('#full').click()
  resetView();show.checked=false;sequence(i);viewer.scrollIntoView({block:'center'})
 }
-function checkAnswer(correct){
- $('#feedback').textContent=correct?'Верно! На DWI очаг светлее, а на ADC темнее. Оба изображения показывают один и тот же участок мозга.':'Попробуйте ещё раз. Найдите светлый участок на DWI справа на экране. Что вы видите на том же месте на карте ADC?'
-}
 function explain(){modal('Как смотреть снимки','<p>На экране один горизонтальный слой мозга. Очаг — повреждённый участок. Нажмите «Показать очаг», чтобы увидеть его границы.</p><p>DWI — снимок, чувствительный к движению молекул воды. ADC — карта их подвижности. Кнопки DWI и ADC меняют изображение, сохраняя тот же слой.</p><p>Прокручивайте срезы колёсиком мыши или проведите по снимку вверх или вниз. При увеличении снимок можно перемещать.</p><p>На срезе 39 сравните один и тот же участок. При острой ишемии на DWI сигнал повышается, а на карте ADC значение коэффициента диффузии снижается.</p><p>Оранжевая маска показывает отмеченную в ISLES область. На некоторых срезах она отсутствует. R и L обозначают правую и левую стороны пациента, A — переднюю сторону, P — заднюю.</p>'+row('Показать очаг на срезе 39','openCase()')+row('Источник разметки','sources()'))}
 function atlas(){modal('Клинический атлас',row('№ 0003 · Ишемический инсульт — DWI и ADC','openCase()')+extras(5)+row('Добавить случай','editor(5)'))}
 function glossary(i){modal('Глоссарий',terms.map(([t,d],j)=>'<details '+(i===j?'open':'')+'><summary>'+t+'</summary><p>'+d+'</p></details>').sort((a,b)=>Number(b.includes(' open'))-Number(a.includes(' open'))).join('')+extras(6))}
@@ -157,12 +154,9 @@ function buildIndex(){
  '<details id="ch'+c+'"><summary><span class="chapterIcon">'+badge(symbols[c])+'</span><span class="chName"><span>'+roman[c]+'. </span>'+chapter+'</span><span class="tally">'+countTopics(names.length)+'</span>'+badge('chevron-down')+'</summary><div class="topics">'+
  topics.filter(t=>t.c===c).map(t=>'<div class="topic"><a href="#topic-'+t.id+'"><b>'+(c+1)+'.'+(t.j+1)+'</b>'+esc(t.title)+badge('arrow-right')+'</a><ul>'+[0,2,4].map((k,j)=>'<li><a href="#topic-'+t.id+'-'+(j+1)+'">'+esc(t.parts[k])+'</a></li>').join('')+'</ul>'+(t.id===23?'<a class="direct" href="#stroke">Открыть урок со снимками →</a>':t.id===40?'<a class="direct" href="#case">Исследовать срезы →</a>':'')+'</div>').join('')+
  '<div class="extra"></div><button class="add" onclick="editor('+c+')">'+badge('plus')+'Добавить материал</button></div></details>').join('')
- document.querySelectorAll('#chapters details').forEach(el=>el.ontoggle=syncExpand)
  refreshExtras()
 }
 function refreshExtras(){document.querySelectorAll('.extra').forEach((el,c)=>el.innerHTML=extras(c))}
-function syncExpand(){$('#expandAll').textContent=$('#chapters details:not([open])')?'Развернуть всё':'Свернуть всё'}
-function expandAll(){let open=!!$('#chapters details:not([open])');document.querySelectorAll('#chapters details').forEach(el=>el.open=open);syncExpand()}
 function go(hash){if(location.hash!=='#'+hash)history.pushState(null,'','#'+hash);route()}
 function contents(c){
  if(dlg.open)dlg.close()
@@ -191,14 +185,13 @@ document.addEventListener('click',e=>{
 function topic(id){go('topic-'+id)}
 function readTopic(t,part){
  let related=''
- if([10,23,40,41].includes(t.id))related=row('Урок и задание по ишемическому инсульту','lesson()')
+ if([10,23,40,41].includes(t.id))related=row('Урок об ишемическом инсульте','lesson()')
  if(t.c===5||t.id===10||t.id===23)related+=row('Открыть срез 39 с разметкой','openCase()')
 
  if([42,43].includes(t.id))related+=row('Открыть глоссарий','glossary()')
  let ids=({44:[6],45:[0,1,2,3],46:[4,5],23:[6,8],10:[2,6],14:[4]})[t.id]||[[0,1],[2],[7],[8,1],[3,2],[5,6],[]][t.c]
  $('#reader').innerHTML='<div class="crumb"><a href="#contents">Оглавление</a> › <a href="#chapter-'+(t.c+1)+'">'+esc(t.chapter)+'</a></div><div class="eyebrow">Тема '+(t.c+1)+'.'+(t.j+1)+'</div><h1>'+esc(t.title)+'</h1>'+
  [0,2,4].map((k,j)=>'<section id="sub'+(j+1)+'"><h2>'+esc(t.parts[k])+'</h2><p>'+esc(t.parts[k+1])+'</p>'+(t.id===14?'<img class="anatomy" src="brain'+[2,0,1][j]+'.png" alt="'+esc(t.parts[k])+'">':'')+'</section>').join('')+
- (review[t.id]?'<div class="exercise"><h3>Проверьте себя</h3><p>'+esc(review[t.id][0])+'</p><details><summary>Разобрать ответ</summary><p>'+esc(review[t.id][1])+'</p></details></div>':'')+
  related+(ids.length?'<h3>Дополнительные материалы</h3>'+resources(ids):'')+
  '<div class="pager">'+(t.id>1?'<a href="#topic-'+(t.id-1)+'">← Назад</a>':'<a href="#contents">Оглавление</a>')+(t.id<topics.length?'<a href="#topic-'+(t.id+1)+'">Следующая тема →</a>':'<a href="#contents">К оглавлению →</a>')+'</div>'
  if(t.id===14){

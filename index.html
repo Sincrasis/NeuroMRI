@@ -22,9 +22,7 @@
 <div class="cards"><button onclick="practice(0)"><img src="mri/dwi38.png" alt="Срез 39"><span><strong>DWI</strong>Диффузионно-взвешенное изображение. Оно чувствительно к движению молекул воды.</span></button>
 <button onclick="practice(1)"><img src="mri/adc38.png" alt="Срез 39"><span><strong>ADC</strong>Карта измеряемого коэффициента диффузии. Чем темнее участок на этой карте, тем меньше подвижность воды.</span></button></div>
 <div class="exercise"><h3>Сравните два изображения</h3><p>На срезе 39 включите «Показать очаг». Запомните, где находится выделенный участок, и выключите подсветку. Переключитесь с DWI на ADC.</p><button class="submit" onclick="practice(0)">Открыть срез 39</button>
-<fieldset><legend>Как меняется яркость очага по сравнению с окружающей тканью?</legend>
-<button onclick="checkAnswer(false)">На DWI он темнее, на ADC светлее</button>
-<button onclick="checkAnswer(true)">На DWI он светлее, на ADC темнее</button></fieldset><div id="feedback" role="status"></div></div></section>
+</div></section>
 <section><h2><i data-i="activity"></i>Почему яркость меняется?</h2>
 <p>При отёке клеток молекулы воды в ткани движутся менее свободно. Это движение называют <button class="term" onclick="glossary(5)">диффузией</button>. Внеклеточное пространство сужается, а пути перемещения воды становятся более извилистыми. Это один из факторов снижения ADC. На DWI при ограниченной диффузии сигнал меньше ослабевает, поэтому участок выглядит светлее.</p><p>На яркость DWI влияет и время релаксации T2. Именно поэтому важно проверить, снижен ли ADC в той же области.</p></section>
 <section><h2><i data-i="network"></i>Как это связано с работой мозга?</h2><p>Сравните два звена двигательной системы. Нейроны моторной коры посылают сигналы по аксонам, которые проходят через внутреннюю капсулу. Повреждение и коры, и этих проводящих путей может нарушить произвольные движения.</p><p>Это общий пример связи структуры и функции. По одному срезу нельзя установить, какие симптомы были у участника исследования.</p></section>
@@ -43,9 +41,8 @@
 <dialog><div class="head"><h2 id="heading"></h2><button onclick="dlg.close()" title="Закрыть"><i data-i="x"></i></button></div><div id="body"></div></dialog>
 <dialog id="contents" aria-labelledby="tocTitle">
 <div class="tocTop"><h2 id="tocTitle">Оглавление</h2><button aria-label="Закрыть оглавление" onclick="toc.close()" autofocus><i data-i="x"></i></button></div>
-<div class="tocTools"><button id="expandAll" onclick="expandAll()">Развернуть всё</button><button onclick="searchAll()"><i data-i="search"></i>Поиск</button></div>
+<div class="tocTools"><button onclick="searchAll()"><i data-i="search"></i>Поиск</button></div>
 <div id="chapters"></div>
-<div class="tocLinks"><button onclick="atlas()">Клинический атлас</button><button onclick="glossary()">Глоссарий</button><button onclick="saved()">Закладки</button><button onclick="editor()">Редактор</button></div>
 </dialog>
 <div id="compare" hidden><div class="scanbox"><div class="scanframe">
 <div class="corners"></div><img id="cover" src="brain2.png" alt="Аксиальный срез мозга">
