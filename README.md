@@ -18,3 +18,10 @@
 - [OpenNeuro, MPI-Leipzig Mind-Brain-Body](https://openneuro.org/datasets/ds000221), A. Babayan и соавторы, CC0. Три среза T1, sub-010001, ses-02. Подавлен фоновый шум, скорректирована яркость, обрезаны края.
 - [ISLES 2022](https://doi.org/10.1038/s41597-022-01875-5), M. R. Hernandez Petzsche и соавторы, [набор данных](https://huggingface.co/datasets/MedOtter/isles2022), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Случай sub-strokecase0003, ses-0001. NIfTI преобразованы в аксиальные PNG, скорректирована яркость, добавлен цвет маски.
 - Лицензии Manrope и Lucide приведены в font-license.txt и icon-license.txt.
+
+## Тема 1.1
+
+Вкладки и симулятор реализованы в intro.js. Файл intro/t1.png содержит 176 срезов 176 × 220 в сетке 11 × 16. Источник тот же OpenNeuro ds000221, sub-010001, ses-02 (T1 MP2RAGE с маскированием фона по INV2, CC0). Косые срезы получены трилинейной интерполяцией. Для сопоставления методов приведены отдельные исследования без изменений.
+
+- [Paranasal sinuses radiograph lateral](https://commons.wikimedia.org/wiki/File:Paranasal_sinuses_radiograph_lateral.jpg), Ptrump16, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Brain CT scan](https://commons.wikimedia.org/wiki/File:Brain_CT_scan.jpg), Aaron G. Filler, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

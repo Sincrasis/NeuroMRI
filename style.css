@@ -157,3 +157,64 @@ body:has(dialog[open]){overflow:hidden}
  #burger svg{width:30px}
 }
 @media(prefers-reduced-motion:no-preference){#contents[open]{animation:slideIn .2s ease-out}@keyframes slideIn{from{transform:translateX(-22px);opacity:0}}}
+
+/* Lesson 1.1 */
+#reader.introPage{max-width:1080px}
+.introTabs,.chemistry,.scanStrip,.mprGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.introTabs{height:auto;gap:0;border-bottom:1px solid var(--line);margin-bottom:32px}
+.introTabs a{display:flex;align-items:center;gap:12px;padding:15px 8px;border-bottom:3px solid transparent;font-weight:700;color:var(--low)}
+.introTabs b{font-size:13px;font-variant-numeric:tabular-nums;color:var(--c)}
+.introTabs a:is(:hover,[aria-current]){color:white;border-color:var(--c);background:linear-gradient(transparent,#b784ff17)}
+#reader.introPage p{max-width:78ch;line-height:1.72}
+.introPage h2{margin-top:38px}
+.introPage h3{margin:0 0 6px;font-size:20px}
+.chemistry{grid-template-columns:1fr 1fr;gap:5%;border-block:1px solid var(--line);margin:20px 0;padding:24px 0 32px;background:radial-gradient(ellipse at 50% 20%,#a07aff10,transparent 70%)}
+.chemistry svg{display:block;width:100%;height:180px;margin-bottom:16px}
+.introPage strong,.chemistry h3{color:var(--c)}
+.scanStrip{background:black;gap:0;border-radius:20px;overflow:hidden;margin:22px 0}
+.scanStrip figure{margin:0;padding:18px}
+.scanStrip button{width:100%;cursor:zoom-in}
+.scanStrip img{height:clamp(195px,22vw,285px);width:100%;object-fit:contain;transition:opacity .2s}
+.scanStrip button:hover img{opacity:.83}
+.scanStrip figcaption{color:#c6bfce;padding:18px 4px 10px}
+.introRefs{margin-top:36px;border-block:1px solid var(--line);padding:18px 0}
+.introRefs summary{cursor:pointer;color:var(--c)}
+#reader .introRefs p{font-size:15px}
+.mpr{background:#030305;border:1px solid var(--line);border-radius:20px;margin:24px 0;padding:22px}
+.mprTop,.tilt{display:flex;align-items:center;justify-content:space-between}
+.mprTop button{color:var(--low);padding:8px}
+.mpr canvas{width:100%;display:block;cursor:crosshair}
+.mpr label{display:grid;grid-template-columns:auto auto;color:var(--ink);font-weight:700;gap:4px}
+.mpr output{text-align:right;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mpr input[type=range]{grid-column:1/-1;width:100%;height:28px;appearance:auto;padding:0;border:none;background:none;accent-color:var(--ink);margin:0}
+.tilt{grid-column:1/-1;border-top:1px solid var(--line);justify-content:space-evenly}
+.tilt canvas{width:min(42%,350px);cursor:grab;touch-action:none}
+.tilt canvas:active{cursor:grabbing}
+.tilt>div{width:40%}
+.tilt strong{display:block;margin-bottom:14px}
+@media(max-width:900px){
+ .introTabs{grid-template-columns:1fr}
+ .introTabs a{padding:10px 12px}
+ .scanStrip{grid-template-columns:1fr}
+ .scanStrip figure{display:flex;align-items:center;gap:20px}
+ .scanStrip button{width:42%;flex:none}
+ .mprGrid{gap:12px;font-size:13px}
+ .mpr label{grid-template-columns:1fr}
+ .mpr output{text-align:left}
+}
+@media(max-width:640px){
+ .chemistry,.mprGrid{grid-template-columns:1fr;gap:20px}
+ .chemistry svg{height:140px}
+ .scanStrip figure,.tilt{display:block}
+ .scanStrip button,.tilt>div{width:100%}
+ .scanStrip img{height:min(75vw,290px)}
+ .mpr{padding:12px}
+ .mprGrid{font-size:15px}
+ .mpr label{grid-template-columns:auto auto}
+ .mpr output{text-align:right}
+ .mpr canvas{max-width:300px;margin:auto}
+ .tilt canvas{width:100%}
+ #reader.introPage p{font-size:16px}
+ .introPage .pager{gap:18px;font-size:14px}
+ .introPage .pager a:last-child{text-align:right}
+}
