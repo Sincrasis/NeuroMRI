@@ -1,0 +1,51 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NeuroMRI — МРТ головного мозга</title><link rel="stylesheet" href="style.css">
+<header><div class="wrap"><a class="brand" href="./"><i data-i="brain"></i>Neuro<span>MRI</span></a>
+<nav><button onclick="contents()"><i data-i="book-open"></i>Учебник</button><button onclick="atlas()"><i data-i="layers"></i>Клинический атлас</button><button onclick="glossary()"><i data-i="book-a"></i>Глоссарий</button></nav>
+<div class="tools"><button title="Поиск" onclick="searchAll()"><i data-i="search"></i></button><button title="Закладки" onclick="saved()"><i data-i="bookmark"></i></button><b></b><button onclick="editor()" title="Редактор"><i data-i="notebook-pen"></i><span>Редактор</span></button><button class="mobile" title="Меню" onclick="menu()"><i data-i="menu"></i></button></div></div></header>
+<div id="start">
+<div class="hero"><div class="wrap">
+<div class="intro"><div class="eyebrow"><i data-i="graduation-cap"></i>Интерактивное учебное пособие</div>
+<h1>МРТ головного<br> мозга</h1>
+<p>Пособие для студентов второго курса нейробиологии. Разберитесь, как строение нервной ткани, движение воды и кровоток влияют на МР-сигнал.</p>
+<div class="actions"><a class="submit" href="#topic-1">Начать обучение <i data-i="arrow-right"></i></a><a href="#contents"><i data-i="list"></i>Оглавление</a></div></div>
+<div class="scanbox"><div class="scanframe">
+<div class="corners"></div><img id="cover" src="brain2.png" alt="Аксиальный срез мозга">
+<span class="scaninfo">T1</span><button aria-label="Источник снимка" title="Источник снимка" onclick="coverInfo()"><i data-i="info"></i></button>
+</div>
+<div class="planes"><button onclick="turn(-1)" aria-label="Предыдущая плоскость"><i data-i="chevron-left"></i></button><span aria-live="polite" id="caption">Аксиальный срез</span><button onclick="turn(1)" aria-label="Следующая плоскость"><i data-i="chevron-right"></i></button></div>
+</div></div></div>
+<div class="wrap syllabus" id="contents"><div class="heading"><h2>Оглавление</h2><button id="expandAll" onclick="expandAll()">Развернуть всё</button></div>
+<div id="chapters"></div></div></div>
+<div id="reader" class="wrap" hidden></div>
+<main id="stroke" class="wrap" hidden>
+<div class="crumb"><button onclick="contents()">Учебник</button><i data-i="chevron-right"></i><button onclick="contents(3)">Клиническая нейровизуализация</button><i data-i="chevron-right"></i><button onclick="contents(3)">Сосудистые поражения</button></div>
+<div class="layout"><article>
+<div class="title"><h1>Ишемический инсульт</h1><button id="mark" onclick="saveLesson()" title="Добавить в закладки"><i data-i="bookmark"></i></button></div>
+<p class="lead">Ишемический инсульт возникает, когда нарушение кровоснабжения приводит к гибели клеток в участке мозга. Как дефицит энергии в клетках меняет картину на МРТ?</p>
+<section><h2><i data-i="brain"></i>От дефицита АТФ к отёку клеток</h2>
+<p>При <button class="term" onclick="glossary(8)">ишемии</button> нейроны и глия получают меньше кислорода и глюкозы. Синтез <button class="term" onclick="glossary(9)">АТФ</button> снижается. <button class="term" onclick="glossary(10)">Натрий-калиевая АТФаза</button> уже не успевает поддерживать разницу концентраций ионов по обе стороны мембраны.</p><p>В клетках накапливаются ионы натрия, вслед за ними по осмотическому градиенту поступает вода. Такое набухание клеток называют <button class="term" onclick="glossary(0)">цитотоксическим отёком</button>.</p></section>
+<section><h2><i data-i="scan-line"></i>Как увидеть изменения на МРТ?</h2>
+<p><button class="term" onclick="glossary(4)">Магнитно-резонансная томография (МРТ)</button> позволяет увидеть мозг слой за слоем. Изображение одного слоя называют срезом. Ниже один и тот же срез показан двумя способами.</p>
+<div class="cards"><button onclick="practice(0)"><img src="mri/dwi38.png" alt="Срез 39"><span><strong>DWI</strong>Диффузионно-взвешенное изображение. Оно чувствительно к движению молекул воды.</span></button>
+<button onclick="practice(1)"><img src="mri/adc38.png" alt="Срез 39"><span><strong>ADC</strong>Карта измеряемого коэффициента диффузии. Чем темнее участок на этой карте, тем меньше подвижность воды.</span></button></div>
+<div class="exercise"><h3>Сравните два изображения</h3><p>На срезе 39 включите «Показать очаг». Запомните, где находится выделенный участок, и выключите подсветку. Переключитесь с DWI на ADC.</p><button class="submit" onclick="practice(0)">Открыть срез 39</button>
+<fieldset><legend>Как меняется яркость очага по сравнению с окружающей тканью?</legend>
+<button onclick="checkAnswer(false)">На DWI он темнее, на ADC светлее</button>
+<button onclick="checkAnswer(true)">На DWI он светлее, на ADC темнее</button></fieldset><div id="feedback" role="status"></div></div></section>
+<section><h2><i data-i="activity"></i>Почему яркость меняется?</h2>
+<p>При отёке клеток молекулы воды в ткани движутся менее свободно. Это движение называют <button class="term" onclick="glossary(5)">диффузией</button>. Внеклеточное пространство сужается, а пути перемещения воды становятся более извилистыми. Это один из факторов снижения ADC. На DWI при ограниченной диффузии сигнал меньше ослабевает, поэтому участок выглядит светлее.</p><p>На яркость DWI влияет и время релаксации T2. Именно поэтому важно проверить, снижен ли ADC в той же области.</p></section>
+<section><h2><i data-i="network"></i>Как это связано с работой мозга?</h2><p>Сравните два звена двигательной системы. Нейроны моторной коры посылают сигналы по аксонам, которые проходят через внутреннюю капсулу. Повреждение и коры, и этих проводящих путей может нарушить произвольные движения.</p><p>Это общий пример связи структуры и функции. По одному срезу нельзя установить, какие симптомы были у участника исследования.</p></section>
+<section><h2><i data-i="book-open"></i>Источники и литература</h2><div id="refs"></div></section>
+</article>
+<aside><div id="viewer">
+<div class="bar"><i data-i="layers"></i><strong>Головной мозг</strong><div class="tabs"><button onclick="sequence(0)" title="Диффузионно-взвешенное изображение">DWI</button><button onclick="sequence(1)" title="Карта измеряемого коэффициента диффузии">ADC</button></div><button id="full" title="На весь экран"><i data-i="maximize"></i></button></div>
+<div id="screen" tabindex="0" aria-label="Срезы МРТ. Используйте колесо мыши или стрелки">
+<div id="plane"><img id="slice" alt="МРТ головного мозга" draggable="false"><img id="mask" alt="" hidden></div>
+<label id="series"></label><div id="orient"><small class="right" title="Правая сторона">R</small><small class="left" title="Левая сторона">L</small><small class="ant" title="Спереди">A</small><small class="post" title="Сзади">P</small></div><button id="labels" aria-pressed="true" title="Анатомические метки ориентации" onclick="toggleLabels()"><i data-i="eye"></i>Метки</button>
+<div class="zoom"><button title="Увеличить" onclick="zoom(.25)"><i data-i="plus"></i></button><span id="percent"></span><button title="Уменьшить" onclick="zoom(-.25)"><i data-i="minus"></i></button><button title="Сбросить вид" onclick="resetView()"><i data-i="rotate-ccw"></i></button></div></div>
+<div class="slider"><button onclick="stepBy(-1)" title="Предыдущий срез"><i data-i="chevron-left"></i></button><input id="pos" aria-label="Срез" type="range" min="1" max="72" value="39"><button onclick="stepBy(1)" title="Следующий срез"><i data-i="chevron-right"></i></button><span>Срез <b id="num"></b> / 72</span></div>
+<div class="foot"><label><input id="show" type="checkbox">Показать очаг</label><button onclick="explain()"><i data-i="info"></i>Как смотреть?</button></div></div>
+<div class="credit">ISLES 2022 <em>·</em> Случай № 0003 <em>·</em> <button onclick="sources()">Источник данных <i data-i="arrow-up-right"></i></button></div>
+</aside></div></main>
+<dialog><div class="head"><h2 id="heading"></h2><button onclick="dlg.close()" title="Закрыть"><i data-i="x"></i></button></div><div id="body"></div></dialog>
+<script src="course.js"></script><script src="app.js"></script></html>
