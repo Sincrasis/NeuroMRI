@@ -184,8 +184,8 @@ document.addEventListener('click',e=>{
 })
 function topic(id){go('topic-'+id)}
 function readTopic(t,part){
- document.getElementById("reader").classList.toggle('introPage',t.id===1)
- if(t.id===1)return renderIntro(t,Number(part||1))
+ document.getElementById("reader").classList.toggle('introPage',t.id<=2)
+ if(t.id<=2)return renderIntro(t,Number(part||1))
  let related=''
  if([10,23,40,41].includes(t.id))related=row('Урок об ишемическом инсульте','lesson()')
  if(t.c===5||t.id===10||t.id===23)related+=row('Открыть срез 39 с разметкой','openCase()')
@@ -203,6 +203,7 @@ function readTopic(t,part){
  if(part)$('#sub'+part).scrollIntoView()
 }
 function route(){
+ $('#reader audio')?.pause()
  if(toc.open)toc.close()
  $('#compare').hidden=true
  document.body.append($('#compare'))

@@ -25,3 +25,7 @@
 
 - [Paranasal sinuses radiograph lateral](https://commons.wikimedia.org/wiki/File:Paranasal_sinuses_radiograph_lateral.jpg), Ptrump16, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - [Brain CT scan](https://commons.wikimedia.org/wiki/File:Brain_CT_scan.jpg), Aaron G. Filler, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+## Тема 1.2
+
+Схемы томографа и катушек в intro.js условны. Файл intro/scanner.mp3 — [MRI, 22 марта 2020](https://commons.wikimedia.org/wiki/File:MRI_-_2020-03-22_-_Andy_Mabbett.ogg), Andy Mabbett. Запись преобразована в MP3 со снижением громкости на 5 дБ. Исходник и обработанная запись доступны по лицензии [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

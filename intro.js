@@ -5,23 +5,32 @@ const introPlanes=[
  ['Корональная','coronal.png','Вид спереди. Эту плоскость также называют фронтальной. Она разделяет переднюю и заднюю части мозга.',1,'#ffb888']
 ]
 function renderIntro(t,n){
+ const scanner=t.id===2
+ const lessons=scanner?[magnetLesson,gradientLesson,receiverLesson]:[signalLesson,seriesLesson,contrastLesson]
+ const base='#topic-'+t.id
  const root=$('#reader')
  root.innerHTML=`
  <div class="crumb"><a href="#contents">Оглавление</a> › <a href="#chapter-1">${t.chapter}</a></div>
- <div class="eyebrow">Тема 1.1</div><h1>${t.title}</h1>
- <nav class="introTabs" aria-label="Вопросы темы">${[1,2,3].map(i=>`<a href="#topic-1-${i}" ${n===i?'aria-current="page"':''}><b>0${i}</b>${t.parts[i*2-2]}</a>`).join('')}</nav>
- ${[signalLesson,seriesLesson,contrastLesson][n-1](t.parts[2*n-1])}
+ <div class="eyebrow">Тема 1.${t.id}</div><h1>${t.title}</h1>
+ <nav class="introTabs" aria-label="Вопросы темы">${[1,2,3].map(i=>`<a href="${base}-${i}" ${n===i?'aria-current="page"':''}><b>0${i}</b>${t.parts[i*2-2]}</a>`).join('')}</nav>
+ ${lessons[n-1](t.parts[2*n-1])}
  <details class="introRefs"><summary>Источники и изображения</summary>
- ${resources(n===1?[0,1]:[1,4])}
- ${n>1?'<p>МРТ · A. Babayan и соавторы, MPI-Leipzig Mind-Brain-Body, CC0. Серия T1, sub-010001, ses-02. Уменьшен фоновый шум, настроена яркость, обрезаны края.</p>':''}
- ${n===3?`<p>Рентген · Ptrump16, <a href="https://commons.wikimedia.org/wiki/File:Paranasal_sinuses_radiograph_lateral.jpg">Paranasal sinuses radiograph lateral</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
- <p>КТ · Aaron G. Filler, <a href="https://commons.wikimedia.org/wiki/File:Brain_CT_scan.jpg">Brain CT scan</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>`:''}</details>
- <div class="pager"><a href="${n===1?'#contents':'#topic-1-'+(n-1)}">${n===1?'Оглавление':'← Назад'}</a><a href="${n===3?'#topic-2':'#topic-1-'+(n+1)}">${n===3?'Устройство томографа':t.parts[n*2]} →</a></div>`
- if(n===2) startSlices(root.querySelector('.mpr'))
+ ${scanner?scannerRefs(n):introRefs(n)}</details>
+
+ <div class="pager"><a href="${n===1?(scanner?'#topic-1-3':'#contents'):base+'-'+(n-1)}">${n===1&&!scanner?'Оглавление':'← Назад'}</a><a href="${n===3?'#topic-'+(t.id+1):base+'-'+(n+1)}">${n===3?topics[t.id].title:t.parts[n*2]} →</a></div>`
+ if(scanner&&n===2) setupGradient(root)
+ if(!scanner&&n===2) startSlices(root.querySelector('.mpr'))
  root.querySelectorAll('.scanStrip button').forEach(button=>button.onclick=()=>{
   const img=button.querySelector('img')
   modal(img.alt,`<img style="width:100%;max-height:70vh;object-fit:contain;background:black" src="${img.src}" alt="${img.alt}">`)
  })
+}
+
+function introRefs(n){
+ return `${resources(n===1?[0,1]:[1,4])}
+ ${n>1?'<p>МРТ · A. Babayan и соавторы, MPI-Leipzig Mind-Brain-Body, CC0. Серия T1, sub-010001, ses-02. Уменьшен фоновый шум, настроена яркость, обрезаны края.</p>':''}
+ ${n===3?`<p>Рентген · Ptrump16, <a href="https://commons.wikimedia.org/wiki/File:Paranasal_sinuses_radiograph_lateral.jpg">Paranasal sinuses radiograph lateral</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+ <p>КТ · Aaron G. Filler, <a href="https://commons.wikimedia.org/wiki/File:Brain_CT_scan.jpg">Brain CT scan</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>`:''}`
 }
 function molecule(fat){
  const atoms=fat?[[78,91,'C'],[158,91,'C'],[78,25,'H'],[78,157,'H'],[158,25,'H'],[158,157,'H']]:[[119,65,'O'],[50,118,'H'],[188,118,'H']]
@@ -50,7 +59,7 @@ function seriesLesson(text){
  return `<p>${text}</p><h2>Три плоскости одного мозга</h2>${strip(introPlanes)}
  <h2>Симулятор срезов</h2>
  <p>Начните с аксиального среза. Найдите две тёмные полости по обе стороны от средней линии мозга. Это боковые желудочки. Передвиньте первый ползунок на несколько миллиметров и проследите, как меняется их форма.</p>
- <div class="mpr"><div role="status">Загружаем объём T1…</div></div>
+ <div class="mpr"><div role="status">Загружаем серию срезов…</div></div>
  <p>Нажмите на интересующую точку среза. Линии покажут её на двух других видах. Перетащите объёмную модель или измените углы ползунками, чтобы получить косые срезы. Все три плоскости остаются взаимно перпендикулярными.</p>
  <p>Симулятор строит срезы из одного МР-исследования. Смещения указаны относительно начальной точки. Чёрные участки за границами объёма означают, что там нет данных.</p>`
 }
@@ -60,14 +69,12 @@ function contrastLesson(text){
  ${strip([
  ['Рентген','xray.jpg','Проследите светлый контур черепа. Кости с обеих сторон головы накладываются друг на друга.'],
  ['КТ','ct.jpg','По краю среза видна яркая костная дуга. Внутри неё можно различить ткань мозга и более тёмные желудочки.'],
- ['МРТ · T1','axial.png','Сравните серую полоску коры с более светлым белым веществом под ней. Ликвор в желудочках выглядит тёмным.']
+ ['МРТ','axial.png','Сравните серую полоску коры с более светлым белым веществом под ней. Ликвор в желудочках выглядит тёмным.']
  ])}
  <h2>Почему изображения различаются?</h2>
  <p><strong>Рентгенография</strong> показывает, насколько ткани ослабили рентгеновские лучи на всём пути от источника до детектора. Хорошо видны кости и заполненные воздухом пазухи. Серое и белое вещество мозга на такой проекции различить практически невозможно.</p>
  <p><strong>Компьютерная томография (КТ)</strong> тоже использует рентгеновское излучение. Аппарат собирает проекции под разными углами и рассчитывает, как каждый участок ткани ослабляет лучи. За короткое время можно получить послойное изображение, рассмотреть кости черепа и увидеть свежее кровоизлияние.</p>
- <p><strong>МРТ</strong> обходится без ионизирующего излучения. Она позволяет проследить границу коры и белого вещества, рассмотреть мозолистое тело, извилины и борозды, очертания ствола мозга и мозжечка. Исследование обычно занимает больше времени, чем КТ.</p>
- <h2>Что ещё можно узнать с помощью МРТ?</h2>
- <p>На снимке T1 удобно изучать анатомию. На T2 ликвор обычно светлый, поэтому полости с жидкостью выделяются иначе. Диффузионная МРТ чувствительна к движению молекул воды. А функциональная МРТ косвенно отражает активность групп нейронов через изменения насыщения крови кислородом. На обычном анатомическом срезе нельзя увидеть отдельные нейроны или их импульсы.</p>`
+ <p><strong>МРТ</strong> обходится без ионизирующего излучения. Она позволяет проследить границу коры и белого вещества, рассмотреть мозолистое тело, извилины и борозды, очертания ствола мозга и мозжечка. Исследование обычно занимает больше времени, чем КТ.</p>`
 }
 
 // The atlas packs 176 axial slices in 16 rows of 11 tiles, 1 mm per voxel.
@@ -97,7 +104,7 @@ async function startSlices(host){
  }
  const axes=[[0,1],[1,2],[0,2]], colors=introPlanes.map(p=>p[4])
  const range=(label,max,color)=>`<label style="--ink:${color}">${label}<output></output><input type="range" min="-${max}" max="${max}" value="0" aria-label="${label}"></label>`
- host.innerHTML=`<div class="mprTop"><strong>T1 · 1 мм</strong><button>↺ Сбросить</button></div>
+ host.innerHTML=`<div class="mprTop"><strong>Шаг среза · 1 мм</strong><button>↺ Сбросить</button></div>
  <div class="mprGrid">${introPlanes.map(([title,,,axis,color])=>`<div><canvas width="232" height="232" aria-label="${title} плоскость"></canvas>${range(title,axis===1?98:axis===2?60:75,color)}</div>`).join('')}
  <div class="tilt"><canvas width="420" height="420" aria-label="Вращение плоскостей"></canvas>
  <div><strong>Поворот плоскостей</strong>${['Наклон','Поворот','Крен'].map(s=>range(s,90,'#dfcef9')).join('')}</div></div></div>`
@@ -181,4 +188,133 @@ async function startSlices(host){
  }
  model.onlostpointercapture=()=>model.onpointermove=null
  draw()
+}
+
+// Topic 1.2. The diagrams are schematic, independent of scanner model.
+function magnetLesson(text){
+ const labels=[
+ ['Корпус и магнит','Под цилиндрическим кожухом вокруг туннеля расположены обмотки главного магнита. Ток в них создаёт основное поле.'],
+ ['Туннель (bore)','Так называется отверстие внутри магнита. Исследуемую область стараются поместить ближе к центру туннеля, где поле особенно однородно.'],
+ ['Подвижный стол','На столе лежит человек. Стол плавно перемещается вдоль оси туннеля.'],
+ ['Труба отвода гелия','При быстром переходе магнита из сверхпроводящего состояния в обычное жидкий гелий может резко испариться. Труба отводит газ из здания наружу.']
+ ]
+ return `<p>${text}</p>
+ <div class="machinePanel">
+ <svg viewBox="0 -74 640 574" role="img" aria-label="Схема сверхпроводящего томографа. В центре корпуса виден туннель. Перед ним выдвинут стол, сверху отходит труба для отвода гелия.">
+ <defs>
+ <linearGradient id="shell" x2="0" y2="1"><stop stop-color="#dfdbee"/><stop offset=".24" stop-color="#9b99b6"/><stop offset=".63" stop-color="#656680"/><stop offset="1" stop-color="#2d2c49"/></linearGradient>
+ <linearGradient id="face" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset=".68" stop-color="#c5c6e0"/><stop offset="1" stop-color="#8486a7"/></linearGradient>
+ <linearGradient id="bore"><stop stop-color="#777b99"/><stop offset=".8" stop-color="#141327"/></linearGradient>
+ <linearGradient id="pipe"><stop stop-color="#616479"/><stop offset=".34" stop-color="#e2deee"/><stop offset="1" stop-color="#6e7493"/></linearGradient>
+ </defs>
+ <ellipse cx="327" cy="421" rx="265" ry="36" fill="#060510"/>
+ <path d="M259 350H539V391L355 442H259Z" fill="#53516e"/>
+ <path d="M288 78L452 34A143 175 0 0 1 526 371L362 415Z" fill="url(#shell)"/>
+ <path d="M415 44A143 175 0 0 1 489 381" fill="none" stroke="#48465c" opacity=".55" stroke-width="3"/>
+ <path d="M455 -74H491V38Q474 46 455 38Z" fill="url(#pipe)"/>
+ <path d="M450 -45H496M450 21H496" stroke="#adb0c9" stroke-width="6"/>
+ <ellipse cx="325" cy="246" rx="143" ry="175" fill="url(#face)"/>
+ <ellipse cx="325" cy="246" rx="102" ry="125" fill="#686388"/>
+ <ellipse cx="325" cy="246" rx="95" ry="117" fill="url(#bore)" stroke="#d8c0ff" stroke-width="6"/>
+ <path d="M251 177Q321 78 396 177" fill="none" stroke="#f4eaff" stroke-width="5" stroke-linecap="round"/>
+ <rect x="417" y="200" width="32" height="41" rx="7" fill="#28273e"/>
+ <path d="M424 213H442M424 221H437" stroke="#8fead8" stroke-width="3"/>
+ <path d="M116 409L253 371L317 412L183 458L112 438Z" fill="#777892"/>
+ <path d="M134 349L262 314V404L177 437L134 419Z" fill="url(#shell)"/>
+ <path d="M177 351L262 325V405L177 437Z" fill="#666780"/>
+ <path d="M42 362L313 286L393 310V328L123 411L42 380Z" fill="#757692"/>
+ <path d="M42 362L313 286L393 310L123 393Z" fill="#ebedf9"/>
+ <path d="M54 355L315 282L381 304L124 382L54 363Z" fill="#9388c0"/>
+ <path d="M54 355L315 282L381 304L124 374Z" fill="#c6bbec"/>
+ <g fill="none" stroke="#d9c6ff" stroke-width="2.5"><path d="M521 176L569 120H603M331 222L161 172H91M160 354L84 290H48M473 -27H366"/></g>
+ ${[[521,176],[331,222],[160,354],[473,-27]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#e2d1ff" stroke="#544478" stroke-width="2"/>`).join('')}
+ ${[[603,120],[91,172],[48,290],[366,-27]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="23" fill="#d2b6ff"/><text x="${x}" y="${y+9}" font-size="26" text-anchor="middle" fill="#211530" font-weight="800">${i+1}</text>`).join('')}
+ </svg>
+ <ol>${labels.map(([title,desc])=>`<li><strong>${title}</strong><div>${desc}</div></li>`).join('')}</ol></div>
+ <h2>Зачем магниту гелий?</h2>
+ <p>В традиционном сверхпроводящем томографе жидкий гелий охлаждает обмотки почти до абсолютного нуля. При такой температуре материал обмоток теряет электрическое сопротивление. Ток может долго циркулировать по замкнутому контуру и поддерживать поле даже между исследованиями.</p>
+ <h2>Что означает «безгелиевый»?</h2>
+ <p>Есть современные модели, которым при обычной работе не нужна дозаправка гелием. Например, в магните Philips BlueSeal всего 7 литров жидкого гелия в герметичном контуре. Для такой конструкции отдельная труба отвода гелия не требуется. Поэтому у разных томографов верхняя часть корпуса может выглядеть по-разному.</p>`
+}
+
+function gradientLesson(text){
+ return `<p>${text}</p>
+ <h2>Как поле меняется вдоль туннеля?</h2>
+ <p>Представьте три точки на одной линии вдоль стола. В однородном поле магнитные моменты ядер водорода во всех трёх точках прецессируют с одинаковой частотой, то есть описывают конус вокруг направления поля. Включите градиент и сравните точки А и В.</p>
+ <div class="gradDemo">
+ <svg viewBox="0 0 620 228" role="img" aria-label="Упрощённая схема пары градиентных катушек вдоль туннеля. Три точки внутри отмечены буквами А, Б и В.">
+ <defs><linearGradient id="field"><stop stop-color="#79e3dc"/><stop offset=".5" stop-color="#c4b5ff"/><stop offset="1" stop-color="#ffbf90"/></linearGradient></defs>
+ <path d="M72 30H548A38 83 0 0 1 548 196H72Z" fill="#27243c" stroke="#827e9e" stroke-width="2"/>
+ <ellipse cx="72" cy="113" rx="38" ry="83" fill="#141128" stroke="#827e9e" stroke-width="2"/>
+ ${[130,490].map(x=>[0,9,18].map(o=>`<ellipse cx="${x+o}" cy="113" rx="42" ry="89" fill="none" stroke="#e4ab84" stroke-width="5"/>`).join('')).join('')}
+ <rect id="gradBar" x="182" y="74" width="280" height="78" rx="39" fill="url(#field)"/>
+ ${['А','Б','В'].map((l,i)=>`<text x="${222+i*100}" y="123" text-anchor="middle" font-weight="800" font-size="28" fill="#130f23">${l}</text>`).join('')}
+ </svg>
+ <div class="gradBtns" role="group" aria-label="Направление градиента"><button>Выключен</button><button>Вправо →</button><button>← Влево</button></div>
+ <div class="gradResult" aria-live="polite"></div></div>
+ <p>На схеме показана одна пара катушек. Голубой цвет обозначает более слабое поле, оранжевый — более сильное. В томографе есть три системы градиентных катушек, по одной для каждого направления в пространстве. Меняя ток в них, можно выбрать плоскость среза и определить положение источников сигнала внутри неё.</p>
+ <h2>Почему томограф стучит?</h2>
+ <p>На проводники с током в сильном магнитном поле действует сила. Когда ток быстро меняется, обмотки слегка вибрируют. Мы слышим эти колебания как стук или гул. Чем чаще повторяются переключения, тем быстрее ритм.</p>
+ <div class="scanSound"><strong>Звук работающего томографа</strong>
+ <audio controls preload="metadata" aria-label="Запись работы мобильного томографа" src="${introSrc('scanner.mp3')}"></audio>
+ Запись сделана снаружи мобильной установки. Начните с небольшой громкости. Попробуйте уловить, как меняется высота гула.</div>`
+}
+function setupGradient(root){
+ const buttons=root.querySelectorAll('.gradBtns button')
+ const notes=[
+  'Поле одинаково во всех трёх точках. По частоте сигнала их различить нельзя.',
+  'Поле усиливается от А к В. В точке А частота ниже, в точке В выше, чем в центре.',
+  'Поле усиливается от В к А. Теперь самая высокая частота в точке А, самая низкая в точке В.'
+ ]
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  root.querySelector('#gradBar').setAttribute('fill',i?'url(#field)':'#c4b5ff')
+  root.querySelector('#field').setAttribute('x1',i===2?'100%':'0%')
+  root.querySelector('#field').setAttribute('x2',i===2?'0%':'100%')
+  root.querySelector('.gradResult').textContent=notes[i]
+ })
+ buttons[0].click()
+}
+function receiverLesson(text){
+ const examples=[
+ ['Головная','Жёсткая рамка окружает голову. Через отверстия в передней части можно смотреть наружу.',
+ `<path d="M56 151V94Q55 21 148 24Q219 27 219 93V151L173 179H87Z" fill="#8587a9"/>
+ <path d="M54 158V98Q54 33 120 33Q188 33 188 98V158Z" fill="#19182b" stroke="#deddee" stroke-width="14"/>
+ <path d="M71 142Q63 69 121 69Q174 69 169 143L149 165H88Z" fill="#585574"/>
+ <path d="M53 119Q119 140 189 119L216 105M121 35V61L73 125M121 61L168 125M54 151H187" stroke="#d7d9f1" stroke-width="12"/>
+ <path d="M52 136Q116 155 189 136L217 120" stroke="#aa8cf1" stroke-width="4"/>`],
+ ['Коленная','Две половины корпуса смыкаются вокруг коленного сустава. С обоих концов остаются отверстия для ноги.',
+ `<path d="M34 166L182 122L235 153L94 190Z" fill="#8284a1"/>
+ <path d="M81 63L163 32C235 10 253 123 198 144L114 174Z" fill="#afb1ce"/>
+ <ellipse cx="97" cy="118" rx="56" ry="60" fill="#e1e3f3"/>
+ <ellipse cx="97" cy="118" rx="37" ry="41" fill="#444566"/>
+ <ellipse cx="101" cy="114" rx="30" ry="35" fill="#17172a"/>
+ <path d="M41 118H59M134 118H154L233 87" stroke="#8c6aca" stroke-width="5"/>
+ <path d="M182 98V119L196 114V93Z" fill="#e2deff"/>
+ <path d="M110 56Q162 48 176 98" stroke="#f4f3fc" stroke-width="4"/>`],
+ ['Для туловища','Гибкую панель укладывают на грудь или живот. Она повторяет форму тела и часто работает вместе с элементами, встроенными в стол.',
+ `<path d="M35 135Q92 -2 224 56L235 138Q126 95 59 179Z" fill="#8584a9"/>
+ <path d="M30 122Q104 -6 218 46L235 130Q124 90 55 170Z" fill="#dadcef"/>
+ <path d="M49 121Q114 19 205 56L217 113Q131 85 61 147Z" fill="#a5a6c8"/>
+ <path d="M60 130Q115 48 210 85M78 83L94 118M115 57L128 106M159 48L169 105" stroke="#e5e6f4" stroke-width="5"/>
+ <path d="M128 119Q135 166 184 167T243 188" stroke="#9692bc" stroke-width="8"/>
+ <rect x="114" y="106" width="38" height="19" rx="6" fill="#8160c1"/>`]
+ ]
+ return `<p>${text}</p><h2>Как форма катушки связана с задачей?</h2>
+ <div class="coilTypes">${examples.map(([name,caption,art])=>`<figure><svg viewBox="0 0 270 210" role="img" aria-label="Схема катушки · ${name}"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${art}</g></svg><figcaption><h3>${name}</h3>${caption}</figcaption></figure>`).join('')}</div>
+ <p>На схемах показаны примеры внешней формы. Внутри корпуса или гибкой панели обычно несколько приёмных элементов. Каждый лучше всего улавливает сигнал из ближайшей к нему области.</p>
+ <h2>Как сигнал попадает на экран?</h2>
+ <ol class="signalPath"><li><strong>Приём</strong>Изменения магнитного потока вызывают в каждом элементе катушки слабое переменное напряжение.</li>
+ <li><strong>Оцифровка</strong>Электроника усиливает сигнал и измеряет его через короткие интервалы времени. Получается ряд чисел для каждого элемента.</li>
+ <li><strong>Реконструкция</strong>Компьютер учитывает, как менялось поле при работе градиентных катушек. Из измерений он восстанавливает распределение сигнала в срезе и объединяет данные приёмных элементов.</li>
+ <li><strong>Изображение</strong>Каждому участку среза соответствует пиксель. Чем сильнее восстановленный сигнал, тем светлее этот пиксель при обычной шкале отображения.</li></ol>`
+}
+function scannerRefs(n){
+ const refs=[
+ `<p><a href="https://assets.publishing.service.gov.uk/media/6abcc48b386b60b8c599ea05/MHRA_MRI_Guidance_v5-0-04.pdf">MHRA · Безопасность МРТ</a> · <a href="https://www.documents.philips.com/assets/20210121/27235e0da9124800a627acb700f3163b.pdf#page=13">Philips · Устройство магнита BlueSeal</a></p>`,
+ `<p><a href="https://mriquestions.com/gradient-coils.html">MRI Questions · Градиентные катушки</a></p>
+ <p>Звук · Andy Mabbett, <a href="https://commons.wikimedia.org/wiki/File:MRI_-_2020-03-22_-_Andy_Mabbett.ogg">MRI, 22 марта 2020</a>. Запись преобразована в MP3, громкость снижена на 5 дБ. Исходная и обработанная записи распространяются по лицензии <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`,
+ `<p><a href="https://mriquestions.com/uploads/3/4/5/7/34572113/kwok-2022-basic-principles-of-and-practical-guide-to-clinical-mri-radiofrequency-coils.pdf">W. E. Kwok · Basic Principles of and Practical Guide to Clinical MRI Radiofrequency Coils</a></p>`
+ ]
+ return resources([0])+refs[n-1]+'<p>Схемы NeuroMRI упрощены и выполнены без соблюдения масштаба.</p>'
 }

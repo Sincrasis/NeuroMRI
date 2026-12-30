@@ -218,3 +218,42 @@ body:has(dialog[open]){overflow:hidden}
  .introPage .pager{gap:18px;font-size:14px}
  .introPage .pager a:last-child{text-align:right}
 }
+
+/* Scanner diagrams */
+.machinePanel,.gradDemo,.coilTypes,.scanSound{margin:26px 0;background:radial-gradient(ellipse at 30% 30%,#272039,#100e18 75%);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.machinePanel{display:grid;grid-template-columns:55% 1fr;align-items:center}
+.machinePanel svg,.coilTypes svg{display:block;width:100%}
+.machinePanel ol,.signalPath{counter-reset:part;list-style:none;padding:0 24px;margin:26px 0}
+.machinePanel li,.signalPath li{position:relative;padding-left:44px;color:#c9c4d6}
+.machinePanel li+li,.signalPath li+li{margin-top:20px}
+.machinePanel strong,.signalPath strong{display:block;font-size:18px;margin-bottom:3px}
+.machinePanel li:before,.signalPath li:before{counter-increment:part;content:counter(part);color:#211530;background:#d2b6ff;border-radius:50%;width:29px;line-height:29px;text-align:center;font-weight:800;position:absolute;left:0;top:1px}
+.gradDemo,.scanSound{padding:24px;text-align:center}
+.gradDemo svg,.scanSound audio{display:block;margin:0 auto 18px;width:min(100%,660px)}
+.gradBtns{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.gradBtns button{border:1px solid #625770;border-radius:12px;padding:10px 18px}
+.gradBtns [aria-pressed=true]{color:#1c112b;background:var(--c);font-weight:750}
+.gradResult{margin:18px auto 0;max-width:62ch;min-height:3.3em}
+.scanSound audio{margin-top:16px}
+.scanSound strong{font-size:20px}
+.coilTypes{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding:24px;color:#cac5d5}
+.coilTypes h3{color:var(--c)}
+.coilTypes figure{margin:0}
+.coilTypes svg{max-width:290px;margin:auto}
+.signalPath{max-width:80ch;padding:0}
+@media(max-width:900px){
+ .machinePanel{grid-template-columns:1fr}
+ .machinePanel svg{max-width:540px;margin:auto}
+ .coilTypes{grid-template-columns:1fr}
+ .coilTypes figure{display:flex;align-items:center;gap:16px}
+ .coilTypes svg{width:38%;flex:none}
+}
+@media(max-width:600px){
+ .coilTypes figure{display:block}
+ .coilTypes svg{width:80%}
+ .gradDemo,.scanSound,.coilTypes{padding:14px}
+ .gradBtns button{padding:10px 6px;font-size:13px}
+ .machinePanel ol{padding:0 14px}
+ .machinePanel li{padding-left:38px}
+ .introPage .pager a{overflow-wrap:anywhere}
+}
