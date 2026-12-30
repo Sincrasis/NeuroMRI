@@ -5,21 +5,28 @@ const introPlanes=[
  ['Корональная','coronal.png','Вид спереди. Эту плоскость также называют фронтальной. Она разделяет переднюю и заднюю части мозга.',1,'#ffb888']
 ]
 function renderIntro(t,n){
- const scanner=t.id===2
- const lessons=scanner?[magnetLesson,gradientLesson,receiverLesson]:[signalLesson,seriesLesson,contrastLesson]
+ const order=topics.indexOf(t),prev=topics[order-1],next=topics[order+1]
  const base='#topic-'+t.id
  const root=$('#reader')
+ const lessons={
+  1:[signalLesson,seriesLesson,contrastLesson],
+  2:[magnetLesson,gradientLesson,receiverLesson],
+  3:[teslaLesson,fieldLesson,settingsLesson]
+ }
+ const {related='',refs=''}=t.id>3?otherLesson(t):{refs:[introRefs,scannerRefs,fieldRefs][t.id-1](n)}
+ const text=t.parts[n*2-1]
+ const body=lessons[t.id]?lessons[t.id][n-1](text):`<p>${esc(text)}</p>`
  root.innerHTML=`
- <div class="crumb"><a href="#contents">Оглавление</a> › <a href="#chapter-1">${t.chapter}</a></div>
- <div class="eyebrow">Тема 1.${t.id}</div><h1>${t.title}</h1>
- <nav class="introTabs" aria-label="Вопросы темы">${[1,2,3].map(i=>`<a href="${base}-${i}" ${n===i?'aria-current="page"':''}><b>0${i}</b>${t.parts[i*2-2]}</a>`).join('')}</nav>
- ${lessons[n-1](t.parts[2*n-1])}
- <details class="introRefs"><summary>Источники и изображения</summary>
- ${scanner?scannerRefs(n):introRefs(n)}</details>
-
- <div class="pager"><a href="${n===1?(scanner?'#topic-1-3':'#contents'):base+'-'+(n-1)}">${n===1&&!scanner?'Оглавление':'← Назад'}</a><a href="${n===3?'#topic-'+(t.id+1):base+'-'+(n+1)}">${n===3?topics[t.id].title:t.parts[n*2]} →</a></div>`
- if(scanner&&n===2) setupGradient(root)
- if(!scanner&&n===2) startSlices(root.querySelector('.mpr'))
+ <div class="crumb"><a href="#contents">Оглавление</a> › <a href="#chapter-${t.c+1}">${esc(t.chapter)}</a></div>
+ <div class="eyebrow">Тема ${t.c+1}.${t.j+1}</div><h1>${esc(t.title)}</h1>
+ <nav class="introTabs" aria-label="Подтемы">${[1,2,3].map(i=>`<a href="${base}-${i}" ${n===i?'aria-current="page"':''}><b>0${i}</b>${esc(t.parts[i*2-2])}</a>`).join('')}</nav>
+ ${body}${related}
+ ${refs?`<details class="introRefs"><summary>Источники и материалы</summary>${refs}</details>`:''}
+ <div class="pager"><a href="${n>1?base+'-'+(n-1):prev?'#topic-'+prev.id+'-3':'#contents'}">${n===1&&!prev?'Оглавление':'← Назад'}</a>
+ <a href="${n<3?base+'-'+(n+1):next?'#topic-'+next.id:'#contents'}">${esc(n<3?t.parts[n*2]:next?.title||'К оглавлению')} →</a></div>`
+ if(t.id===2&&n===2) setupGradient(root)
+ if(t.id===1&&n===2) startSlices(root.querySelector('.mpr'))
+ if(t.id===3&&n===2) setupFields(root)
  root.querySelectorAll('.scanStrip button').forEach(button=>button.onclick=()=>{
   const img=button.querySelector('img')
   modal(img.alt,`<img style="width:100%;max-height:70vh;object-fit:contain;background:black" src="${img.src}" alt="${img.alt}">`)
@@ -317,4 +324,64 @@ function scannerRefs(n){
  `<p><a href="https://mriquestions.com/uploads/3/4/5/7/34572113/kwok-2022-basic-principles-of-and-practical-guide-to-clinical-mri-radiofrequency-coils.pdf">W. E. Kwok · Basic Principles of and Practical Guide to Clinical MRI Radiofrequency Coils</a></p>`
  ]
  return resources([0])+refs[n-1]+'<p>Схемы NeuroMRI упрощены и выполнены без соблюдения масштаба.</p>'
+}
+
+// Topic 1.3. Show regions of the original figures at their native aspect ratios.
+function teslaLesson(text){
+ return `<p>${text}</p>
+ <h2>Какое поле указано на корпусе?</h2>
+ <p>Числа 1,5 и 3 Тл относятся к постоянному полю главного магнита в центре туннеля. Градиентные катушки вносят в него небольшие изменения во время съёмки.</p>
+ <div class="teslaScale" aria-label="Сравнение магнитной индукции">
+ <div>1,5 Тл<span style="width:50%"></span></div><div>3 Тл<span></span></div></div>
+ <p>Оба томографа используют для исследования мозга. Удвоение магнитной индукции само по себе не означает, что на снимке удастся различить вдвое более мелкие структуры.</p>`
+}
+function fieldImage(file,box,alt){
+ const [x,y,w,h]=box
+ const width=file==='iseult.png'?1058:2200
+ return `<span class="paperView" style="aspect-ratio:${w}/${h}"><img alt="${alt}" src="${introSrc(file)}" style="width:${100*width/w}%;left:${-100*x/w}%;top:${-100*y/h}%"></span>`
+}
+function fieldLesson(text){
+ return `<p>${text}</p>
+ <h2>От 3 до 11,7 Тл за одинаковое время</h2>
+ <p>В проекте Iseult исследователи сравнили снимки мозга человека при 3, 7 и 11,7 Тл. Каждая съёмка длилась <strong>4 минуты 17 секунд</strong>. Толщина среза во всех трёх случаях составляла 1 мм. Настройки подбирали отдельно для каждого томографа.</p>
+ <div class="fieldGallery">
+ <div class="gradBtns" role="group" aria-label="Масштаб снимков"><button aria-pressed="true">Весь срез</button><button aria-pressed="false">Увеличить фрагмент</button></div>
+ <div class="fieldRow">${['3','7','11,7'].map((field,i)=>`<figure>
+ <figcaption><strong>${field} Тл</strong>Пиксель · ${['0,5','0,325','0,2'][i]} мм</figcaption>
+ ${fieldImage('iseult.png',[[1,253,217,266],[220,253,216,266],[438,253,216,266]][i],'Аксиальный срез мозга человека при '+field+' Тл')}
+ ${fieldImage('iseult.png',[[3,523,214,202],[221,523,214,202],[440,523,213,202]][i],'Увеличенная область затылочной доли при '+field+' Тл')}
+ </figure>`).join('')}</div>
+ <small>N. Boulant и соавт. · Nature Methods, 2024 · рис. 2c</small></div>
+ <p>Жёлтые рамки отмечают область увеличения. Сравните, насколько отчётливо видны тонкие тёмные линии в глубине борозд. Чем меньше сторона пикселя, тем меньше участок ткани, сигнал которого он объединяет. При 11,7 Тл на миллиметр приходится пять пикселей, при 3 Тл в этом исследовании — два.</p>
+ <p>Это примеры из разных исследований. Форма извилин у людей различается. Сравнивайте различимость деталей, а не точное совпадение контуров.</p>
+ <h2>Что можно рассмотреть при 11,7 Тл?</h2>
+ <div class="researchPair">
+ ${fieldImage('iseult.png',[661,1,396,377],'Сагиттальный срез мозга человека с выделенной областью мозжечка')}
+ ${fieldImage('iseult.png',[662,384,392,346],'Увеличенный фрагмент мозжечка при 11,7 Тл')}</div>
+ <p>На снимке томографа Iseult видны тонкие складки мозжечка — его листки. На увеличенном фрагменте проследите, как они расходятся от более крупных ветвей. Этот срез получили за 8 минут 30 секунд.</p>
+ <h2>Ещё сильнее — 21,1 Тл</h2>
+ <p><strong>Здесь показан мозг крысы.</strong> В лабораторном томографе при 21,1 Тл исследователи получили снимки в двух плоскостях, чтобы выбрать участок мозга для изучения его химического состава.</p>
+ <div class="researchPair rodent">${[[58,60,407,323],[58,430,407,323]].map((box,i)=>`<figure>${fieldImage('rodent.png',box,'Мозг крысы при 21,1 Тл, '+(i?'вид сбоку':'вид спереди'))}<figcaption>${i?'Сагиттальный':'Корональный'} срез</figcaption></figure>`).join('')}</div>
+ <p>Эти снимки нужны были для ориентации. Сравнивать их резкость с изображениями мозга человека выше некорректно — здесь другой объект, другой масштаб и другая цель съёмки.</p>`
+}
+function setupFields(root){
+ const gallery=root.querySelector('.fieldGallery')
+ const buttons=gallery.querySelectorAll('button')
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  gallery.classList.toggle('zoomField',i===1)
+  buttons.forEach(other=>other.setAttribute('aria-pressed',String(b===other)))
+ })
+}
+function settingsLesson(text){
+ return `<p>${text}</p>
+ <h2>Сколько сигнала даёт один пиксель?</h2>
+ <p>Представьте один и тот же срез на двух снимках. Если уменьшить сторону пикселя вдвое, его площадь уменьшится в четыре раза. При неизменной толщине среза сигнал для каждого пикселя теперь поступает из вчетверо меньшего объёма ткани. На фоне шума его будет труднее различить.</p>
+ <h2>Как выбирают настройки?</h2>
+ <p>Чтобы увидеть мелкие детали, можно потратить больше времени на повторные измерения. Но если человек пошевелится, границы структур могут размыться. Поэтому при выборе настроек учитывают и размер интересующей структуры, и время, в течение которого человек сможет лежать неподвижно.</p>
+ <p>В исследовании Iseult время съёмки оставили одинаковым. Выигрыш в сигнале использовали, чтобы уменьшить размер пикселя.</p>`
+}
+function fieldRefs(n){
+ return resources([0])+`<p><a href="https://doi.org/10.1038/s41592-024-02472-7">N. Boulant и соавт. In vivo imaging of the human brain with the Iseult 11.7-T MRI scanner</a>. Nature Methods, 2024. Рис. 2b и 2c.</p>`+
+ (n===2?`<p><a href="https://doi.org/10.1371/journal.pone.0185232">N. Shemesh и соавт. Distinguishing neuronal from astrocytic subcellular microstructures using in vivo Double Diffusion Encoded ¹H MRS at 21.1 T</a>. PLOS ONE, 2017. Рис. 5a, левый столбец.</p>
+ <p>Оба рисунка опубликованы по лицензии <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Показаны отдельные фрагменты с русскими подписями. Увеличения взяты из публикации.</p>`:'')
 }

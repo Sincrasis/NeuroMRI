@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), dlg=$('dialog:not(#contents)'),toc=$('#contents'),box=$('#body'),screenEl=$('#screen'),pos=$('#pos'),viewer=$('#viewer'),show=$('#show')
 document.querySelectorAll('i').forEach(i=>i.style.setProperty('--icon','url(i/'+i.dataset.i+'.svg)'))
 const chapters=[
-['Знакомство с МРТ','Что такое МРТ?','Устройство томографа','Как формируется изображение','Напряжённость магнитного поля — 1,5 и 3 Тл','Безопасность и противопоказания','Как проходит исследование пациента'],
+['Знакомство с МРТ','Что такое МРТ?','Устройство томографа','Напряжённость магнитного поля — 1,5 и 3 Тл','Безопасность и противопоказания','Как проходит исследование пациента'],
 ['Основы МР-визуализации','Т1- и Т2-релаксация','Понятие импульсной последовательности','T1, T2, FLAIR, STIR','DWI и ADC','SWI и T2*','Контрастное усиление','Основные артефакты'],
 ['МР-анатомия головного мозга','Плоскости сканирования','Кора и белое вещество','Подкорковые структуры','Лимбическая система','Ствол мозга и мозжечок','Желудочковая система','Оболочки мозга','Сосудистая анатомия','Возрастные особенности и варианты нормы'],
 ['Клиническая нейровизуализация','Ишемические и геморрагические поражения','Гипоксические поражения','Демиелинизирующие заболевания','Опухоли головного мозга','Эпилепсия','Воспалительные заболевания','Нейродегенеративные заболевания','Травматические поражения','Аномалии развития'],
@@ -71,7 +71,7 @@ function explain(){modal('Как смотреть снимки','<p>На экр�
 function atlas(){modal('Клинический атлас',row('№ 0003 · Ишемический инсульт — DWI и ADC','openCase()')+extras(5)+row('Добавить случай','editor(5)'))}
 function glossary(i){modal('Глоссарий',terms.map(([t,d],j)=>'<details '+(i===j?'open':'')+'><summary>'+t+'</summary><p>'+d+'</p></details>').sort((a,b)=>Number(b.includes(' open'))-Number(a.includes(' open'))).join('')+extras(6))}
 function searchAll(){modal('Поиск','<input id="query" type="search" placeholder="Тема, термин или раздел" autofocus><div id="results"></div>')
-let records=[['Ишемический инсульт','lesson()',$('article').innerText],['Случай № 0003','openCase()'],...terms.map(([v,d],i)=>[v,'glossary('+i+')',d]),...entries.map((v,i)=>[v.title,'read('+i+')',v.text]),...chapters.map(([v],i)=>[v,'contents('+i+')']),...topics.map(t=>[t.title,'topic('+t.id+')',t.parts.join(' ')])]
+let records=[['Ишемический инсульт','lesson()',$('article').innerText],['Случай № 0003','openCase()'],...terms.map(([v,d],i)=>[v,'glossary('+i+')',d]),...entries.map((v,i)=>[v.title,'read('+i+')',v.text]),...chapters.map(([v],i)=>[v,'contents('+i+')']),...topics.map(t=>[t.title,'topic('+t.id+')',t.parts.join(' ')+(t.id===3?' 7 Тл 11 Тл 11,7 Тл 21,1 Тл Iseult':'')])]
 $('#query').oninput=e=>$('#results').innerHTML=records.filter(a=>a.join(' ').toLowerCase().includes(e.target.value.trim().toLowerCase())).map(a=>row(...a)).join('')||'Ничего не найдено'
 $('#query').dispatchEvent(new Event('input'))}
 function saveLesson(toggle=true){if(toggle)localStorage.book=localStorage.book==='1'?'0':'1';let s=localStorage.book==='1';$('#mark').classList.toggle('active',s);$('#mark').title=s?'Убрать из закладок':'Добавить в закладки';$('#mark').setAttribute('aria-pressed',s)}
@@ -127,7 +127,8 @@ function toggleLabels(){
 
 const roman=['I','II','III','IV','V','VI','VII']
 const symbols=['magnet','waves','brain','activity','microscope','layers','book-open']
-const topics=chapters.flatMap(([chapter,...names],c)=>names.map((title,j)=>({chapter,title,c,j}))).map((t,i)=>({...t,id:i+1,parts:material[i]}))
+// Keep published URLs for later lessons. Former topic 4 now opens topic 3.
+const topics=chapters.flatMap(([chapter,...names],c)=>names.map((title,j)=>({chapter,title,c,j}))).map((t,i)=>({...t,id:i<3?i+1:i+2,parts:material[i]}))
 const badge=i=>'<i aria-hidden="true" style="--icon:url(i/'+i+'.svg)"></i>'
 const links=[
  ['NIBIB · Magnetic Resonance Imaging','https://www.nibib.nih.gov/science-education/science-topics/magnetic-resonance-imaging-mri'],
@@ -144,6 +145,7 @@ const resources=ids=>ids.map(i=>'<a class="row" href="'+links[i][1]+'" target="_
 function coverInfo(){modal('Плоскости сканирования','<p>А. Бабаян и соавторы. MPI-Leipzig Mind-Brain-Body, OpenfMRI ds000221, CC0. Для трёх срезов одного исследования использована серия T1 (sub-010001, ses-02). Для показа уменьшен фоновый шум, настроены яркость и оттенок, края обрезаны.</p>'+resources([4])+row('Плоскости сканирования','topic(14)'))}
 let planeIndex=2
 function turn(d){
+ if(d)return go('topic-14-'+((planeIndex+d+4)%3+1))
  planeIndex=(planeIndex+d+3)%3
  let name=['Сагиттальный','Корональный','Аксиальный'][planeIndex]+' срез'
  $('#cover').src='brain'+planeIndex+'.png';$('#cover').alt=name+' мозга';$('#caption').textContent=name
@@ -183,24 +185,25 @@ document.addEventListener('click',e=>{
  contents(a.hash==='#contents'?undefined:Number(a.hash.split('-')[1])-1)
 })
 function topic(id){go('topic-'+id)}
-function readTopic(t,part){
- document.getElementById("reader").classList.toggle('introPage',t.id<=2)
- if(t.id<=2)return renderIntro(t,Number(part||1))
+function otherLesson(t){
  let related=''
  if([10,23,40,41].includes(t.id))related=row('Урок об ишемическом инсульте','lesson()')
  if(t.c===5||t.id===10||t.id===23)related+=row('Открыть срез 39 с разметкой','openCase()')
 
  if([42,43].includes(t.id))related+=row('Открыть глоссарий','glossary()')
  let ids=({44:[6],45:[0,1,2,3],46:[4,5],23:[6,8],10:[2,6],14:[4]})[t.id]||[[0,1],[2],[7],[8,1],[3,2],[5,6],[]][t.c]
- $('#reader').innerHTML='<div class="crumb"><a href="#contents">Оглавление</a> › <a href="#chapter-'+(t.c+1)+'">'+esc(t.chapter)+'</a></div><div class="eyebrow">Тема '+(t.c+1)+'.'+(t.j+1)+'</div><h1>'+esc(t.title)+'</h1>'+
- [0,2,4].map((k,j)=>'<section id="sub'+(j+1)+'"><h2>'+esc(t.parts[k])+'</h2><p>'+esc(t.parts[k+1])+'</p>'+(t.id===14?'<img class="anatomy" src="brain'+[2,0,1][j]+'.png" alt="'+esc(t.parts[k])+'">':'')+'</section>').join('')+
- related+(ids.length?'<h3>Дополнительные материалы</h3>'+resources(ids):'')+
- '<div class="pager">'+(t.id>1?'<a href="#topic-'+(t.id-1)+'">← Назад</a>':'<a href="#contents">Оглавление</a>')+(t.id<topics.length?'<a href="#topic-'+(t.id+1)+'">Следующая тема →</a>':'<a href="#contents">К оглавлению →</a>')+'</div>'
+ return {related,refs:resources(ids)}
+}
+function readTopic(t,part){
+ const reader=$('#reader')
+ reader.classList.add('introPage')
+ renderIntro(t,Number(part||1))
  if(t.id===14){
   $('#compare').hidden=false
-  $('#reader h1').after($('#compare'))
+  reader.querySelector('.introTabs').after($('#compare'))
+  planeIndex=[2,0,1][Number(part||1)-1]
+  turn(0)
  }
- if(part)$('#sub'+part).scrollIntoView()
 }
 function route(){
  $('#reader audio')?.pause()
@@ -209,7 +212,7 @@ function route(){
  document.body.append($('#compare'))
  if(dlg.open)dlg.close()
  if(viewer.classList.contains('big'))$('#full').click()
- const hash=location.hash.slice(1),m=hash.match(/^topic-(\d+)(?:-([123]))?$/),ch=hash.match(/^chapter-([1-7])$/),t=m&&topics[Number(m[1])-1],stroke=['stroke','case'].includes(hash)
+ const hash=location.hash.slice(1),m=hash.match(/^topic-(\d+)(?:-([123]))?$/),ch=hash.match(/^chapter-([1-7])$/),t=m&&topics.find(item=>item.id===(Number(m[1])===4?3:Number(m[1]))),stroke=['stroke','case'].includes(hash)
  $('header').hidden=!t&&!stroke;$('#start').hidden=!!t||stroke;$('#reader').hidden=!t;$('#stroke').hidden=!stroke
  document.title='NeuroMRI — '+(t?t.title:stroke?'Ишемический инсульт':'Введение в магнитно-резонансную томографию. Краткий курс для нейробиологов')
  window.scrollTo(0,0)
