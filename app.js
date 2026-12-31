@@ -2,12 +2,12 @@ const $=s=>document.querySelector(s), dlg=$('dialog:not(#contents)'),toc=$('#con
 document.querySelectorAll('i').forEach(i=>i.style.setProperty('--icon','url(i/'+i.dataset.i+'.svg)'))
 const chapters=[
 ['Знакомство с МРТ','Что такое МРТ?','Устройство томографа','Напряжённость магнитного поля — 1,5 и 3 Тл','Безопасность и противопоказания','Как проходит исследование пациента'],
-['Основы МР-визуализации','Т1- и Т2-релаксация','Понятие импульсной последовательности','T1, T2, FLAIR, STIR','DWI и ADC','SWI и T2*','Контрастное усиление','Основные артефакты'],
+['Основы МР-визуализации','Понятие импульсной последовательности','Контрастное усиление','Основные артефакты'],
 ['МР-анатомия головного мозга','Плоскости сканирования','Кора и белое вещество','Подкорковые структуры','Лимбическая система','Ствол мозга и мозжечок','Желудочковая система','Оболочки мозга','Сосудистая анатомия','Возрастные особенности и варианты нормы'],
 ['Клиническая нейровизуализация','Ишемические и геморрагические поражения','Гипоксические поражения','Демиелинизирующие заболевания','Опухоли головного мозга','Эпилепсия','Воспалительные заболевания','Нейродегенеративные заболевания','Травматические поражения','Аномалии развития'],
 ['МРТ в нейробиологических исследованиях','Функциональная МРТ и BOLD-сигнал','Диффузионно-тензорная визуализация','Трактография','Морфометрия','МР-спектроскопия','Перфузионная МРТ','Ограничения исследовательских методик'],
 ['Интерактивный клинический атлас','Как пользоваться просмотрщиком','Ишемический инсульт — сравнение DWI и ADC','Практикум по соседним срезам'],['Справочные материалы','Глоссарий','Сокращения и обозначения','Научные публикации','Рекомендуемая литература','Открытые базы МР-изображений']]
-const terms=[['Цитотоксический отёк','Накопление воды внутри клеток. При ишемии это связано с нарушением их работы из-за недостатка кислорода и глюкозы.'],['DWI','Диффузионно-взвешенная МРТ. Чувствительна к подвижности молекул воды в тканях.'],['ADC','Измеряемый коэффициент диффузии. Его карта показывает, как меняется подвижность молекул воды в разных участках ткани.'],['Ишемический инсульт',$('.lead').textContent],['МРТ','Магнитно-резонансная томография. Магнитное поле и радиоволны помогают получить изображения внутренних тканей тела.'],['Диффузия','Беспорядочное движение молекул. В этом уроке мы наблюдаем, насколько свободно молекулы воды перемещаются в ткани мозга.'],['Срез','Изображение тонкого слоя ткани. Соседние срезы показывают мозг на разных уровнях.'],['Очаг','В этом уроке так называют участок повреждённой ткани мозга. Его можно выделить оранжевым цветом.'],['Ишемия','Состояние, при котором ткань получает меньше крови, чем ей нужно.']]
+const terms=[['Цитотоксический отёк','Накопление воды внутри клеток. При ишемии это связано с нарушением их работы из-за недостатка кислорода и глюкозы.'],['DWI','Диффузионная МРТ. Чувствительна к подвижности молекул воды в тканях.'],['ADC','Измеряемый коэффициент диффузии. Его карта показывает, как меняется подвижность молекул воды в разных участках ткани.'],['Ишемический инсульт',$('.lead').textContent],['МРТ','Магнитно-резонансная томография. Магнитное поле и радиоволны помогают получить изображения внутренних тканей тела.'],['Диффузия','Беспорядочное движение молекул. В этом уроке мы наблюдаем, насколько свободно молекулы воды перемещаются в ткани мозга.'],['Срез','Изображение тонкого слоя ткани. Соседние срезы показывают мозг на разных уровнях.'],['Очаг','В этом уроке так называют участок повреждённой ткани мозга. Его можно выделить оранжевым цветом.'],['Ишемия','Состояние, при котором ткань получает меньше крови, чем ей нужно.']]
 terms.push(
  ['АТФ','Аденозинтрифосфат. Энергия гидролиза АТФ используется, в частности, для переноса ионов через мембрану против их градиентов.'],
  ['Натрий-калиевая АТФаза','Мембранный насос. За один цикл он расходует одну молекулу АТФ, выводит из клетки три иона натрия и переносит в неё два иона калия.'],
@@ -17,7 +17,7 @@ terms.push(
  ['Анизотропия диффузии','Зависимость измеряемой диффузии от направления. В упорядоченном пучке аксонов вода обычно перемещается свободнее вдоль волокон.'],
  ['Олигодендроциты','Клетки глии, которые формируют миелиновые оболочки аксонов в центральной нервной системе.'],
  ['Гематоэнцефалический барьер','Система, регулирующая обмен веществ между кровью и тканью мозга. Её важная часть — плотные контакты между клетками эндотелия мозговых капилляров.'],
- ['Релаксация','Возвращение намагниченности к равновесию после возбуждения. T1 характеризует восстановление продольной составляющей, T2 — затухание поперечной.']
+ ['Жироподавление','Уменьшение сигнала от жировой ткани, благодаря которому она становится темнее на снимке.']
 )
 const refs='<a href="https://doi.org/10.1038/s41597-022-01875-5" target="_blank" rel="noopener">Hernandez Petzsche M. R. et al. ISLES 2022: A multi-center magnetic resonance imaging stroke lesion segmentation dataset. Scientific Data (2022). ↗</a><p><a target="_blank" rel="noopener" href="https://huggingface.co/datasets/MedOtter/isles2022">ISLES 2022 · MedOtter ↗</a> · sub-strokecase0003, ses-0001 · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>Серии DWI и ADC и разметка очага из одного исследования. Из NIfTI получены аксиальные PNG-срезы с настройкой яркости и цветным наложением маски. Только для обучения.</p>'
 $('#refs').innerHTML=refs
@@ -71,7 +71,7 @@ function explain(){modal('Как смотреть снимки','<p>На экр�
 function atlas(){modal('Клинический атлас',row('№ 0003 · Ишемический инсульт — DWI и ADC','openCase()')+extras(5)+row('Добавить случай','editor(5)'))}
 function glossary(i){modal('Глоссарий',terms.map(([t,d],j)=>'<details '+(i===j?'open':'')+'><summary>'+t+'</summary><p>'+d+'</p></details>').sort((a,b)=>Number(b.includes(' open'))-Number(a.includes(' open'))).join('')+extras(6))}
 function searchAll(){modal('Поиск','<input id="query" type="search" placeholder="Тема, термин или раздел" autofocus><div id="results"></div>')
-let records=[['Ишемический инсульт','lesson()',$('article').innerText],['Случай № 0003','openCase()'],...terms.map(([v,d],i)=>[v,'glossary('+i+')',d]),...entries.map((v,i)=>[v.title,'read('+i+')',v.text]),...chapters.map(([v],i)=>[v,'contents('+i+')']),...['анкеты металл татуировки перманентный макияж ожог','электроды кардиостимулятор дефибриллятор MR Conditional телефон смарт-часы часы баллон','защита слуха наушники беруши громкость шум сигнальная груша оператор'].map((keywords,i)=>[topics.find(t=>t.id===5).parts[2*i],"go('topic-5-"+(i+1)+"')",keywords]),...topics.map(t=>[t.title,'topic('+t.id+')',t.parts.join(' ')+(t.id===3?' 7 Тл 11 Тл 11,7 Тл 21,1 Тл Iseult':'')])]
+let records=[['Ишемический инсульт','lesson()',$('article').innerText],['Случай № 0003','openCase()'],...terms.map(([v,d],i)=>[v,'glossary('+i+')',d]),...entries.map((v,i)=>[v.title,'read('+i+')',v.text]),...chapters.map(([v],i)=>[v,'contents('+i+')']),...['анкеты металл татуировки перманентный макияж ожог','электроды кардиостимулятор дефибриллятор MR Conditional телефон смарт-часы часы баллон','защита слуха наушники беруши громкость шум сигнальная груша оператор'].map((keywords,i)=>[topics.find(t=>t.id===5).parts[2*i],"go('topic-5-"+(i+1)+"')",keywords]),...['T1 T2 STIR DWI SWI жироподавление','гадолиний гадобутрол флакон доза','синус барьер контрастирование Т1 ВИ','контраст аллергия нефротоксичность почки базальные ганглии'].map((kw,i)=>[topics.find(t=>t.id===(i?12:8)).parts[i?2*i-2:2],"go('topic-"+(i?'12-'+i:'8-2')+"')",kw]),...topics.map(t=>[t.title,'topic('+t.id+')',t.parts.join(' ')+(t.id===3?' 7 Тл 11 Тл 11,7 Тл 21,1 Тл Iseult':'')])]
 $('#query').oninput=e=>$('#results').innerHTML=records.filter(a=>a.join(' ').toLowerCase().includes(e.target.value.trim().toLowerCase())).map(a=>row(...a)).join('')||'Ничего не найдено'
 $('#query').dispatchEvent(new Event('input'))}
 function saveLesson(toggle=true){if(toggle)localStorage.book=localStorage.book==='1'?'0':'1';let s=localStorage.book==='1';$('#mark').classList.toggle('active',s);$('#mark').title=s?'Убрать из закладок':'Добавить в закладки';$('#mark').setAttribute('aria-pressed',s)}
@@ -127,8 +127,9 @@ function toggleLabels(){
 
 const roman=['I','II','III','IV','V','VI','VII']
 const symbols=['magnet','waves','brain','activity','microscope','layers','book-open']
-// Keep published URLs for later lessons. Former topic 4 now opens topic 3.
-const topics=chapters.flatMap(([chapter,...names],c)=>names.map((title,j)=>({chapter,title,c,j}))).map((t,i)=>({...t,id:i<3?i+1:i+2,parts:material[i]}))
+// Keep published URLs stable when removing or merging lessons.
+const topicIds=[1,2,3,5,6,8,...Array.from({length:35},(_,i)=>i+12)]
+const topics=chapters.flatMap(([chapter,...names],c)=>names.map((title,j)=>({chapter,title,c,j}))).map((t,i)=>({...t,id:topicIds[i],parts:material[i]}))
 const badge=i=>'<i aria-hidden="true" style="--icon:url(i/'+i+'.svg)"></i>'
 const links=[
  ['NIBIB · Magnetic Resonance Imaging','https://www.nibib.nih.gov/science-education/science-topics/magnetic-resonance-imaging-mri'],
@@ -187,11 +188,11 @@ document.addEventListener('click',e=>{
 function topic(id){go('topic-'+id)}
 function otherLesson(t){
  let related=''
- if([10,23,40,41].includes(t.id))related=row('Урок об ишемическом инсульте','lesson()')
- if(t.c===5||t.id===10||t.id===23)related+=row('Открыть срез 39 с разметкой','openCase()')
+ if([23,40,41].includes(t.id))related=row('Урок об ишемическом инсульте','lesson()')
+ if(t.c===5||t.id===23)related+=row('Открыть срез 39 с разметкой','openCase()')
 
  if([42,43].includes(t.id))related+=row('Открыть глоссарий','glossary()')
- let ids=({44:[6],45:[0,1,2,3],46:[4,5],23:[6,8],10:[2,6],14:[4]})[t.id]||[[0,1],[2],[7],[8,1],[3,2],[5,6],[]][t.c]
+ let ids=({44:[6],45:[0,1,2,3],46:[4,5],23:[6,8],14:[4]})[t.id]||[[0,1],[2],[7],[8,1],[3,2],[5,6],[]][t.c]
  return {related,refs:resources(ids)}
 }
 function readTopic(t,part){
@@ -212,11 +213,11 @@ function route(){
  document.body.append($('#compare'))
  if(dlg.open)dlg.close()
  if(viewer.classList.contains('big'))$('#full').click()
- const hash=location.hash.slice(1),m=hash.match(/^topic-(\d+)(?:-([123]))?$/),ch=hash.match(/^chapter-([1-7])$/),t=m&&topics.find(item=>item.id===(Number(m[1])===4?3:Number(m[1]))),stroke=['stroke','case'].includes(hash)
+ const hash=location.hash.slice(1),m=hash.match(/^topic-(\d+)(?:-([123]))?$/),ch=hash.match(/^chapter-([1-7])$/),t=m&&topics.find(item=>item.id===(({4:3,7:8,9:8,10:8,11:8})[m[1]]||Number(m[1]))),stroke=['stroke','case'].includes(hash)
  $('header').hidden=!t&&!stroke;$('#start').hidden=!!t||stroke;$('#reader').hidden=!t;$('#stroke').hidden=!stroke
  document.title='NeuroMRI — '+(t?t.title:stroke?'Ишемический инсульт':'Введение в магнитно-резонансную томографию. Краткий курс для нейробиологов')
  window.scrollTo(0,0)
- if(t)readTopic(t,m[2])
+ if(t)readTopic(t,['9','10','11'].includes(m[1])?'2':m[2])
  else if(ch)contents(ch[1]-1)
  else if(hash==='contents')contents()
  else if(hash==='case')revealCase()

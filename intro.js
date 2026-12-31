@@ -12,9 +12,11 @@ function renderIntro(t,n){
   1:[signalLesson,seriesLesson,contrastLesson],
   2:[magnetLesson,gradientLesson,receiverLesson],
   3:[teslaLesson,fieldLesson,settingsLesson],
-  5:[screeningLesson,implantLesson,protectionLesson]
+  5:[screeningLesson,implantLesson,protectionLesson],
+  8:[pulseLesson,modeLesson,clinicalQuestions],
+  12:[gadoliniumLesson,pairedLesson,contrastSafety]
  }
- const refBuilder={1:introRefs,2:scannerRefs,3:fieldRefs,5:safetyRefs}[t.id]
+ const refBuilder={1:introRefs,2:scannerRefs,3:fieldRefs,5:safetyRefs,8:pulseRefs,12:gadoliniumRefs}[t.id]
  const {related='',refs=''}=refBuilder?{refs:refBuilder(n)}:otherLesson(t)
  const text=t.parts[n*2-1]
  const body=lessons[t.id]?lessons[t.id][n-1](text):`<p>${esc(text)}</p>`
@@ -30,6 +32,7 @@ function renderIntro(t,n){
  if(t.id===1&&n===2) startSlices(root.querySelector('.mpr'))
  if(t.id===3&&n===2) setupFields(root)
  if(t.id===5&&n===3) setupCallDemo(root)
+ if(t.id===12&&n===2) setupPair(root)
  root.querySelectorAll('.scanStrip button').forEach(button=>button.onclick=()=>{
   const img=button.querySelector('img')
   modal(img.alt,`<img style="width:100%;max-height:70vh;object-fit:contain;background:black" src="${img.src}" alt="${img.alt}">`)
@@ -447,9 +450,6 @@ function protectionLesson(text){
  <h2>Насколько шумно внутри томографа?</h2>
  <p>Когда ток в градиентных катушках быстро меняется, они вибрируют. Слышны гул, щелчки и серии ударов, похожие на работу отбойного молотка. Между сериями может наступить тишина.</p>
  <p>На одном из томографов 3 Тл исследователи измерили средний по энергии уровень шума за время разных серий. Получилось <strong>от 110 до 116 дБА</strong> до учёта защиты слуха. По громкости 110 дБА сопоставимы с очень громким концертом. Буква «А» означает, что измерение учитывает разную чувствительность слуха к разным частотам. Громкость зависит от аппарата и программы съёмки.</p>
- <div class="scanSound"><strong>Как звучит МРТ</strong>
- <audio controls preload="metadata" aria-label="Звук мобильного томографа" src="${introSrc('scanner.mp3')}"></audio>
- Запись сделана снаружи мобильной установки. Она передаёт ритм, но по ней нельзя судить о громкости в туннеле. Начните с тихого звука.</div>
  <h2>Как защищают слух?</h2>
  <p>Громкий звук может повредить чувствительные волосковые клетки внутреннего уха. Риск зависит и от громкости, и от продолжительности воздействия.</p>
  <div class="safetyExamples">
@@ -483,7 +483,7 @@ function setupCallDemo(root){
    '<strong>Сигнал от пациента</strong>Оператор слышит вызов, останавливает серию и по связи уточняет самочувствие пациента.':
    '<strong>Ожидание вызова</strong>Оператор следит за ходом исследования.'
  }
- bulb.onclick=()=>{root.querySelector('audio').pause();setCall(true)}
+ bulb.onclick=()=>{setCall(true)}
  reset.onclick=()=>{setCall(false);bulb.focus()}
 }
 function safetyRefs(n){
@@ -492,6 +492,107 @@ function safetyRefs(n){
   [['МРТ и сердечные устройства · American College of Cardiology','https://www.acc.org/Latest-in-Cardiology/Articles/2024/05/21/10/30/Current-State-of-MRI-With-Cardiac-Devices'],['Регистр MagnaSafe · NEJM, 2017','https://pubmed.ncbi.nlm.nih.gov/28225684/'],['Личные вещи и электроника · RadiologyInfo','https://www.radiologyinfo.org/en/info/how-to-prepare-for-mri-exam'],['Как магнитное поле влияет на часы · Seiko','https://www.seikowatches.com/us-en/customerservice/faq/care-maintenance-5']],
   [['Защита слуха и связь с персоналом · NHS','https://www.nhs.uk/tests-and-treatments/mri-scan/'],['Измерения шума томографа 3 Тл · PubMed','https://pubmed.ncbi.nlm.nih.gov/17378177/'],['Шум и повреждение слуха · NIDCD','https://www.nidcd.nih.gov/health/noise-induced-hearing-loss'],['Сигнальная груша · George Mason University','https://www.jacklab.chss.gmu.edu/mri']]
  ]
- return lists[n-1].map(([title,url])=>`<a class="row" href="${url}" target="_blank" rel="noopener">${title}${badge('arrow-up-right')}</a>`).join('')+
- (n===3?`<p>Запись · Andy Mabbett, <a href="https://commons.wikimedia.org/wiki/File:MRI_-_2020-03-22_-_Andy_Mabbett.ogg">MRI, 22 марта 2020</a>. Переведена в MP3, громкость снижена на 5 дБ. Оригинал и обработанная запись доступны по лицензии <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`:'')
+ return lists[n-1].map(([title,url])=>`<a class="row" href="${url}" target="_blank" rel="noopener">${title}${badge('arrow-up-right')}</a>`).join('')
+}
+
+// Chapter II. Stable public links for the sequence and contrast lessons.
+function pulseLesson(text){
+ return `<p>${text}</p>
+ <h2>Что можно изменить в этом расписании?</h2>
+ <p>Томографу задают, в какой момент послать радиоимпульс, как изменить магнитное поле с помощью градиентов и когда зарегистрировать отклик. Даже если человек лежит неподвижно, изменение этих интервалов меняет вид снимка.</p>
+ <h2>Почему один и тот же мозг выглядит по-разному?</h2>
+ <p>Вспомните желудочки мозга. В одной серии жидкость внутри них выглядит тёмной, в другой — светлой. Жидкость осталась на месте. Изменился вклад её сигнала в изображение по сравнению с сигналом окружающей ткани.</p>
+ <p>Можно также настроить съёмку так, чтобы выделить движение молекул воды или сделать заметнее мелкие вены. Поэтому у одного исследования обычно несколько серий. Каждая серия — набор снимков, полученных с определёнными настройками.</p>`
+}
+function modeLesson(text){
+ const views=[
+  ['T1','seq-t1','Хорошо видна граница коры и белого вещества. Ликвор в желудочках тёмный.'],
+  ['T2','seq-t2','Ликвор в тех же полостях светлый. Хорошо видны борозды, заполненные жидкостью.'],
+  ['DWI','seq-dwi','Снимок чувствителен к перемещению молекул воды. Участки, где их движение ограничено, могут выглядеть ярче.'],
+  ['SWI','seq-swi','Снимок чувствителен к тому, как разные вещества изменяют местное магнитное поле. Тонкие тёмные линии на этом срезе помогают проследить вены.']
+ ]
+ return `<p>${text}</p>
+ <div class="scanStrip modeGrid">${views.map(([name,file,caption])=>`<figure>
+ <button aria-label="Увеличить снимок ${name}"><img src="${introSrc(file+'.png')}" alt="${name} · головной мозг, аксиальный срез"></button>
+ <figcaption><h3>${name}</h3>${caption}</figcaption></figure>`).join('')}</div>
+ <p>Нажмите на снимок, чтобы увеличить его. Для начала найдите боковые желудочки на T1 и T2, затем сравните рисунок вен на T2 и SWI.</p>
+ <h2>STIR · почему это называют жироподавлением?</h2>
+ <p>На снимках глазниц жир окружает глазные яблоки и зрительные нервы. На T1 он светлый. В последовательности STIR момент измерения подбирают так, чтобы сигнал от жира был очень слабым. Жир остаётся на месте, но выглядит тёмным. На этом фоне легче заметить жидкость и отёк.</p>
+ <div class="researchPair orbitPair">${['T1','STIR'].map((name,i)=>`<figure><img alt="Глазницы здорового участника · ${name}" src="${introSrc(i?'orbit-stir.png':'orbit-t1.png')}"><figcaption>${name} · ${i?'с подавлением сигнала жира':'без жироподавления'}</figcaption></figure>`).join('')}</div>
+ <p>Эта пара снимков взята из другого исследования. На обоих изображениях одного здорового участника авторы отметили стрелкой один и тот же участок в глазодвигательной мышце.</p>`
+}
+function clinicalQuestions(text){
+ return `<p>${text}</p>
+ <h2>Какой вопрос стоит перед врачом?</h2>
+ <ol class="signalPath">
+ <li><strong>Есть ли признаки острой ишемии?</strong>Когда клеткам не хватает кислорода, движение воды в ткани может ограничиваться. Изменения на DWI могут появиться уже в первые минуты. Чтобы проверить, действительно ли диффузия ограничена, врач сопоставляет снимок с картой подвижности воды (ADC).</li>
+ <li><strong>Есть ли следы кровоизлияния?</strong>Некоторые продукты распада крови заметно меняют местное магнитное поле. На SWI даже небольшие их скопления могут выделяться как тёмные точки. Так же могут выглядеть сосуды, поэтому важны и другие серии.</li>
+ <li><strong>Как образование влияет на соседние ткани?</strong>На T1 удобно оценить расположение структур и их смещение. На T2 можно увидеть, как далеко распространяется отёк вокруг образования.</li>
+ <li><strong>Есть ли отёк в глазнице?</strong>При подозрении на воспаление зрительного нерва важно отделить его сигнал от яркого сигнала окружающего жира. Для этого можно использовать STIR.</li>
+ </ol>
+ <p>Чем больше серий, тем дольше придётся лежать неподвижно. Врач выбирает сочетание, которое поможет ответить на клинический вопрос. Такой набор серий называют протоколом исследования.</p>`
+}
+function gadoliniumLesson(text){
+ return `<p>${text}</p>
+ <h2>Куда вводят препарат?</h2>
+ <p>Для МРТ головного мозга медицинский работник обычно устанавливает катетер в вену на руке. Через него препарат поступает в кровоток и вместе с кровью достигает сосудов головы.</p>
+ <h2>Кто определяет объём?</h2>
+ <p>Врач решает, нужен ли контраст, и назначает препарат. Оператор сверяет назначение с протоколом и рассчитывает или проверяет объём раствора для введения. Он зависит от массы тела, дозы и концентрации конкретного препарата. Поэтому двум людям могут ввести разные объёмы.</p>
+ <div class="vialPair">${['Magnevist','Omniscan'].map(v=>`<figure><img src="${introSrc(v.toLowerCase()+'.jpg')}" alt="Флакон ${v}"><figcaption>${v}</figcaption></figure>`).join('')}</div>
+ <p>На фото — архивные примеры упаковки. В Евросоюзе внутривенное применение этих двух препаратов приостановлено. Для снимков в следующей вкладке использовали другой препарат — гадобутрол.</p>
+ <p><strong>А где же краски?</strong> Гадобутрол во флаконе — прозрачный раствор, бесцветный или слегка желтоватый. На снимке сосуды с контрастом могут стать почти белыми. Радуга в комплект не входит.</p>`
+}
+function pairedLesson(text){
+ return `<p>${text}</p>
+ <h2>Как увидеть контраст в сосудах головы?</h2>
+ <p>Обычно усиление оценивают по паре снимков <strong>Т1 ВИ</strong> до и после введения препарата. На них особенно хорошо видно, какие участки стали светлее. Перед вами два корональных среза одного участника исследования.</p>
+ <div class="pairTool">
+ <div role="group" class="gradBtns" aria-label="Сравнение снимков">
+ <button aria-pressed="true">Весь срез</button><button aria-pressed="false">Увеличить синус</button></div>
+ <div class="contrastPair">${['До введения','После введения'].map((label,i)=>`<figure><figcaption>${label} · Т1 ВИ</figcaption>
+ <div class="sinusFrame"><div class="sinusLayer" style="--target-x:${i?50.6:51.3}%;--target-y:${i?12.4:15.5}%">
+ <img src="${introSrc(i?'post.png':'pre.png')}" alt="${label} гадобутрола. Верхний сагиттальный синус ${i?'стал ярким':'выглядит тёмным'}">
+ <svg class="sinusArrow" viewBox="0 0 100 50" aria-hidden="true"><path d="M5 6L91 44M71 45L91 44L80 26" fill="none" stroke="#ffca63" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ </div></div></figure>`).join('')}</div>
+ <label><input type="checkbox" checked> Показывать стрелки</label></div>
+ <p>Найдите над полушариями небольшой треугольник. Это <strong>верхний сагиттальный синус</strong> — венозный канал в твёрдой оболочке мозга. До введения он тёмный, после введения — яркий. Так видно, что препарат достиг сосудов головы.</p>
+ <p>Внутри синуса препарат находится в крови. Усиление сигнала в этом месте ожидаемо и само по себе не говорит о нарушении гематоэнцефалического барьера.</p>`
+}
+function setupPair(root){
+ const tool=root.querySelector('.pairTool')
+ const buttons=tool.querySelectorAll('button')
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  tool.classList.toggle('focusSinus',i===1)
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+ })
+ tool.querySelector('input').onchange=e=>tool.classList.toggle('hideMarks',!e.target.checked)
+}
+function contrastSafety(text){
+ return `<p>${text}</p>
+ <h2>Когда усиление меняет ответ?</h2>
+ <p>Если нужно уточнить границы некоторых опухолей, оценить воспаление оболочек мозга или активность очагов при рассеянном склерозе, врачу важно знать, где препарат выходит за пределы сосудов. Чтобы выявить признаки острой ишемии на DWI, вводить контраст обычно не нужно.</p>
+ <h2>Какие риски учитывают?</h2>
+ <p><strong>Аллергические реакции.</strong> Они редки. Возможны зуд и крапивница, в очень редких случаях — тяжёлая реакция с затруднением дыхания. Если реакция уже была, заранее сообщите, какой препарат вводили и что произошло. О новых симптомах во время исследования сразу скажите персоналу.</p>
+ <p><strong>Почки.</strong> Большинство препаратов для МРТ мозга выводится с мочой. Нефротоксичность — способность вещества повреждать почки. При стандартных дозах современных препаратов низкого риска, например гадобутрола, вероятность такого повреждения очень мала.</p>
+ <p>При остром повреждении почек или выраженном снижении их функции препарат выводится медленнее. Врач отдельно оценивает риск нефрогенного системного фиброза — редкого заболевания, при котором уплотняются кожа и другие ткани. Для современных препаратов низкого риска это осложнение крайне редко.</p>
+ <h2>Почему часть гадолиния остаётся в мозге?</h2>
+ <p>После введения препарата небольшие количества гадолиния могут задерживаться в тканях даже при нормальной работе почек. После повторных введений его обнаруживали, в частности, в бледном шаре — одном из базальных ганглиев — и в зубчатом ядре мозжечка.</p>
+ <p>Имеет значение, насколько прочно молекула удерживает ион гадолиния. У линейных препаратов молекула огибает ион, у макроциклических окружает его замкнутым кольцом. Такие кольцевые комплексы обычно устойчивее, и после их применения в тканях остаётся меньше гадолиния.</p>
+ <p>Почему следы гадолиния особенно заметны именно в этих ядрах, до конца не выяснено. У людей с нормальной функцией почек вред для здоровья от такого накопления в мозге не доказан. Поэтому перед каждым введением врач оценивает, какую дополнительную информацию даст препарат.</p>`
+}
+function pulseRefs(n){
+ return resources([0,2])+`
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6707490/">MR Imaging in Neurocritical Care</a> · применение серий в нейровизуализации.</p>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8627536/">Advances in magnetic resonance imaging of orbital disease</a> · МРТ глазниц.</p>`+
+ (n===2?`<p>Головной мозг · N. E. Fullerton и соавт. <a href="https://doi.org/10.3389/fnins.2026.1811488">Frontiers in Neuroscience, рис. 11</a>. Четыре фрагмента, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+ <p>Глазницы · R. D. S. Pitceathly и соавт. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4666274/">European Radiology, рис. 2, панели A и C</a>. Только контрольный участник, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Панели выделены из общего рисунка, добавлены русские подписи.</p>`:'')
+}
+function gadoliniumRefs(n){
+ const common=`<p><a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/201277s028lbl.pdf">FDA · Инструкция к гадобутролу</a></p>
+ <p><a href="https://www.ema.europa.eu/en/medicines/human/referrals/gadolinium-containing-contrast-agents">EMA · Препараты гадолиния и ограничения применения</a></p>`
+ if(n===1)return common+`<p>Фотографии на Wikimedia Commons · <a href="https://commons.wikimedia.org/wiki/File:Magnevist_Bottle.JPG">Magnevist Bottle, Zereshk</a>, общественное достояние. <a href="https://commons.wikimedia.org/wiki/File:Omniscan_nima.JPG">Omniscan nima, زرشک</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Оригиналы без изменений.</p>`
+ if(n===2)return `<p>M. Absinta и соавт. <a href="https://doi.org/10.7554/eLife.29738">eLife, 2017, рисунок 1</a>. Две верхние панели с МРТ человека до и после введения гадобутрола. <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Добавлены русские подписи, переключаемые стрелки и увеличение.</p>`+resources([1])
+ return common+`<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7873723/">ACR и NKF · Гадолиний при заболеваниях почек</a></p>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10791848/">ESMRMB-GREC · Обзор исследований накопления гадолиния</a></p>
+ <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8869263/">Механизмы задержки гадолиния в тканях</a></p>`
 }

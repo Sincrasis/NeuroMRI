@@ -313,3 +313,35 @@ body:has(dialog[open]){overflow:hidden}
  .safetyExamples>div+div{border:0;border-top:1px solid #463856;padding:20px 0 0}
  .callConsole{min-height:0;padding:16px}
 }
+
+/* Pulse sequences and contrast comparison */
+.scanStrip.modeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.modeGrid h3,.orbitPair figcaption,.contrastPair figcaption{color:var(--c)}
+.modeGrid img{height:clamp(225px,28vw,335px)}
+.orbitPair img,.vialPair img,.sinusLayer img{display:block;width:100%}
+.orbitPair figure,.vialPair figure,.contrastPair figure{margin:0}
+.orbitPair figcaption,.vialPair figcaption,.contrastPair figcaption{padding:10px 0;font-weight:700}
+.vialPair,.contrastPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:center}
+.vialPair{max-width:680px;margin:24px auto}
+.vialPair img{aspect-ratio:1;object-fit:contain;background:#09080d;border-radius:15px}
+.pairTool{background:#000;padding:22px;border-radius:18px;margin:25px 0}
+.pairTool label{justify-content:center;gap:8px;cursor:pointer;margin-top:12px}
+.pairTool input{accent-color:var(--c);width:18px;height:18px}
+.contrastPair{margin-top:12px}
+.sinusFrame{overflow:hidden;aspect-ratio:900/785}
+.sinusLayer{position:relative;transform-origin:var(--target-x) var(--target-y)}
+.sinusArrow{position:absolute;width:24%;left:calc(var(--target-x) - 25%);top:calc(var(--target-y) - 12%);filter:drop-shadow(0 1px 2px black)}
+.hideMarks .sinusArrow{display:none}
+.focusSinus .sinusLayer{transform:translate(calc(50% - var(--target-x)),calc(44% - var(--target-y))) scale(2.8)}
+.focusSinus .sinusArrow{width:12%;left:calc(var(--target-x) - 13%);top:calc(var(--target-y) - 6%)}
+@media(max-width:900px){
+ .scanStrip.modeGrid{grid-template-columns:1fr}
+ .modeGrid img{height:auto;max-height:300px}
+}
+@media(max-width:640px){
+ .pairTool{padding:16px 9px}
+ .contrastPair{grid-template-columns:1fr;gap:6px}
+ .pairTool .gradBtns button{font-size:14px;padding:8px 10px}
+ .orbitPair figcaption{font-size:14px}
+ .modeGrid button{max-width:270px;margin:auto}
+}

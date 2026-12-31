@@ -1,6 +1,6 @@
 # NeuroMRI
 
-Интерактивное учебное пособие по МРТ для студентов второго курса нейробиологии. Содержит семь разделов, 45 тем и просмотрщик DWI и ADC с разметкой.
+Интерактивное учебное пособие по МРТ для студентов второго курса нейробиологии. Содержит семь разделов, 41 тему и просмотрщик DWI и ADC с разметкой.
 
 ## Локальный просмотр
 
@@ -36,3 +36,12 @@
 
 - intro/iseult.png — N. Boulant и соавторы, [Nature Methods (2024), рис. 2](https://doi.org/10.1038/s41592-024-02472-7). Мозг человека, 3, 7 и 11,7 Тл.
 - intro/rodent.png — N. Shemesh и соавторы, [PLOS ONE (2017), рис. 5](https://doi.org/10.1371/journal.pone.0185232). Мозг крысы, 21,1 Тл.
+
+## Темы 2.1 и 2.2
+
+Снимки выделены из опубликованных рисунков без изменения сигнала. В интерфейсе добавлены русские подписи и переключаемые указатели.
+
+- intro/seq-*.png — N. E. Fullerton и соавт., [рис. 11](https://doi.org/10.3389/fnins.2026.1811488), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- intro/orbit-*.png — R. D. S. Pitceathly и соавт., [рис. 2 A, C](https://doi.org/10.1007/s00330-015-3801-5), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), только для некоммерческого использования.
+- intro/pre.png и intro/post.png — M. Absinta и соавт., [рис. 1](https://doi.org/10.7554/eLife.29738), CC0.
+- Фотографии без изменений. [Magnevist Bottle](https://commons.wikimedia.org/wiki/File:Magnevist_Bottle.JPG) — Zereshk, общественное достояние. [Omniscan nima](https://commons.wikimedia.org/wiki/File:Omniscan_nima.JPG) — زرشک, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
