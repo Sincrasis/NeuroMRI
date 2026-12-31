@@ -408,3 +408,8 @@ body:has(dialog[open]){overflow:hidden}
  .mrPlate{padding:10px}
  .mrSet{gap:26px}
 }
+
+#reader .layout .title,#reader .layout .exercise .submit{display:none}
+#reader .layout{padding-bottom:18px}
+#reader .layout article{min-width:0;max-width:100%}
+#reader .layout article>section:first-of-type{margin-top:0}

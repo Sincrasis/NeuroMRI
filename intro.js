@@ -19,9 +19,10 @@ function renderIntro(t,n){
   13:[motionArtifacts,fieldArtifacts,metalArtifacts],
   14:[planeLesson,planeLesson,planeLesson,obliqueLesson]
  }
+ const inlineStroke=t.id===23&&n===1
  const anatomy=anatomyPages[t.id+'-'+n]
  const refBuilder={1:introRefs,2:scannerRefs,3:fieldRefs,5:safetyRefs,8:pulseRefs,12:gadoliniumRefs,13:artifactRefs,14:planeRefs}[t.id]
- const {related='',refs=''}=anatomy?{refs:anatomyRefs(anatomy)}:refBuilder?{refs:refBuilder(n)}:otherLesson(t)
+ const {related='',refs=''}=inlineStroke?{}:anatomy?{refs:anatomyRefs(anatomy)}:refBuilder?{refs:refBuilder(n)}:otherLesson(t)
  const text=t.parts[n*2-1]
  const body=anatomy?anatomyLesson(anatomy,text):lessons[t.id]?lessons[t.id][n-1](text,n):`<p>${esc(text)}</p>`
  root.innerHTML=`
@@ -32,6 +33,7 @@ function renderIntro(t,n){
  ${refs?`<details class="introRefs"><summary>Источники и материалы</summary>${refs}</details>`:''}
  <div class="pager"><a href="${n>1?base+'-'+(n-1):prev?'#topic-'+prev.id+'-'+(prev.parts.length/2):'#contents'}">${n===1&&!prev?'Оглавление':'← Назад'}</a>
  <a href="${n<total?base+'-'+(n+1):next?'#topic-'+next.id:'#contents'}">${esc(n<total?t.parts[n*2]:next?.title||'К оглавлению')} →</a></div>`
+ if(inlineStroke)embedStroke()
  if(t.id===2&&n===2) setupGradient(root)
  if(t.id===1&&n===2) startSlices(root.querySelector('.mpr'))
  if(t.id===3&&n===2) setupFields(root)
