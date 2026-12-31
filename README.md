@@ -53,3 +53,7 @@
 - intro/still.png и moved.png — Á. Nárai и соавторы, [MR-ART, рис. 1](https://doi.org/10.1038/s41597-022-01694-8), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - intro/early.png и late.png — D. Kang и соавторы, [Sensors, рис. 2](https://doi.org/10.3390/s23094329), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - intro/plain.png и braces.png — M. Sonesson и соавторы, [Imaging Science in Dentistry, рис. 2](https://doi.org/10.5624/isd.20200199), [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/), только для некоммерческого использования.
+
+## Тема 3.1
+
+В трёх просмотрщиках и демонстрации наклона используется тот же объём T1 MP2RAGE из OpenNeuro, что в теме 1.1. Метки сторон соответствуют направлению осей исходного NIfTI с учётом порядка срезов в intro/t1.png. Для демонстрации поворота выполняется интерполяция в сагиттальной плоскости. В теме 2.3 оба аксиальных среза MR-ART повёрнуты на 90° против часовой стрелки.

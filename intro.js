@@ -6,6 +6,7 @@ const introPlanes=[
 ]
 function renderIntro(t,n){
  const order=topics.indexOf(t),prev=topics[order-1],next=topics[order+1]
+ const total=t.parts.length/2
  const base='#topic-'+t.id
  const root=$('#reader')
  const lessons={
@@ -15,26 +16,28 @@ function renderIntro(t,n){
   5:[screeningLesson,implantLesson,protectionLesson],
   8:[pulseLesson,modeLesson,clinicalQuestions],
   12:[gadoliniumLesson,pairedLesson,contrastSafety],
-  13:[motionArtifacts,fieldArtifacts,metalArtifacts]
+  13:[motionArtifacts,fieldArtifacts,metalArtifacts],
+  14:[planeLesson,planeLesson,planeLesson,obliqueLesson]
  }
- const refBuilder={1:introRefs,2:scannerRefs,3:fieldRefs,5:safetyRefs,8:pulseRefs,12:gadoliniumRefs,13:artifactRefs}[t.id]
+ const refBuilder={1:introRefs,2:scannerRefs,3:fieldRefs,5:safetyRefs,8:pulseRefs,12:gadoliniumRefs,13:artifactRefs,14:planeRefs}[t.id]
  const {related='',refs=''}=refBuilder?{refs:refBuilder(n)}:otherLesson(t)
  const text=t.parts[n*2-1]
- const body=lessons[t.id]?lessons[t.id][n-1](text):`<p>${esc(text)}</p>`
+ const body=lessons[t.id]?lessons[t.id][n-1](text,n):`<p>${esc(text)}</p>`
  root.innerHTML=`
  <div class="crumb"><a href="#contents">Оглавление</a> › <a href="#chapter-${t.c+1}">${esc(t.chapter)}</a></div>
  <div class="eyebrow">Тема ${t.c+1}.${t.j+1}</div><h1>${esc(t.title)}</h1>
- <nav class="introTabs" aria-label="Подтемы">${[1,2,3].map(i=>`<a href="${base}-${i}" ${n===i?'aria-current="page"':''}><b>0${i}</b>${esc(t.parts[i*2-2])}</a>`).join('')}</nav>
+ <nav class="introTabs" aria-label="Подтемы">${Array.from({length:total},(_,k)=>k+1).map(i=>`<a href="${base}-${i}" ${n===i?'aria-current="page"':''}><b>0${i}</b>${esc(t.parts[i*2-2])}</a>`).join('')}</nav>
  ${body}${related}
  ${refs?`<details class="introRefs"><summary>Источники и материалы</summary>${refs}</details>`:''}
- <div class="pager"><a href="${n>1?base+'-'+(n-1):prev?'#topic-'+prev.id+'-3':'#contents'}">${n===1&&!prev?'Оглавление':'← Назад'}</a>
- <a href="${n<3?base+'-'+(n+1):next?'#topic-'+next.id:'#contents'}">${esc(n<3?t.parts[n*2]:next?.title||'К оглавлению')} →</a></div>`
+ <div class="pager"><a href="${n>1?base+'-'+(n-1):prev?'#topic-'+prev.id+'-'+(prev.parts.length/2):'#contents'}">${n===1&&!prev?'Оглавление':'← Назад'}</a>
+ <a href="${n<total?base+'-'+(n+1):next?'#topic-'+next.id:'#contents'}">${esc(n<total?t.parts[n*2]:next?.title||'К оглавлению')} →</a></div>`
  if(t.id===2&&n===2) setupGradient(root)
  if(t.id===1&&n===2) startSlices(root.querySelector('.mpr'))
  if(t.id===3&&n===2) setupFields(root)
  if(t.id===5&&n===3) setupCallDemo(root)
  if(t.id===12&&n===2) setupPair(root)
  if(t.id===13) setupArtifactPair(root)
+ if(t.id===14) startSlices(root.querySelector(".planeStack"),n)
  root.querySelectorAll('.scanStrip button').forEach(button=>button.onclick=()=>{
   const img=button.querySelector('img')
   modal(img.alt,`<img style="width:100%;max-height:70vh;object-fit:contain;background:black" src="${img.src}" alt="${img.alt}">`)
@@ -93,30 +96,38 @@ function contrastLesson(text){
 }
 
 // The atlas packs 176 axial slices in 16 rows of 11 tiles, 1 mm per voxel.
-async function startSlices(host){
+let volumePromise
+async function decodeVolume(){
  const atlas=new Image()
  atlas.src=introSrc('t1.png')
+ const data=new Uint8Array(176*220*176)
+ await atlas.decode()
+ const buffer=document.createElement('canvas')
+ buffer.width=atlas.width
+ buffer.height=atlas.height
+ const ctx=buffer.getContext('2d')
+ ctx.drawImage(atlas,0,0)
+ const raw=ctx.getImageData(0,0,atlas.width,atlas.height).data
+ let k=0
+ for(let z=0;z<176;z++)for(let y=0;y<220;y++){
+  let p=((Math.floor(z/11)*220+y)*atlas.width+z%11*176)*4
+  for(let x=0;x<176;x++,p+=4)data[k++]=raw[p]
+ }
+ return data
+}
+async function startSlices(host,plane){
  const size=232, mid=size/2, stride=176*220
- const data=new Uint8Array(stride*176)
+ let data
  try{
-  await atlas.decode()
-  if(!host.isConnected)return
-  const buffer=document.createElement('canvas')
-  buffer.width=atlas.width
-  buffer.height=atlas.height
-  const ctx=buffer.getContext('2d')
-  ctx.drawImage(atlas,0,0)
-  const raw=ctx.getImageData(0,0,atlas.width,atlas.height).data
-  let k=0
-  for(let z=0;z<176;z++)for(let y=0;y<220;y++){
-   let p=((Math.floor(z/11)*220+y)*atlas.width+z%11*176)*4
-   for(let x=0;x<176;x++,p+=4)data[k++]=raw[p]
-  }
+  data=await (volumePromise??=decodeVolume())
  }catch{
+  volumePromise=null
   host.innerHTML='Не удалось загрузить серию. <button>Повторить</button>'
-  host.querySelector('button').onclick=()=>startSlices(host)
+  host.querySelector('button').onclick=()=>startSlices(host,plane)
   return
  }
+ if(!host.isConnected)return
+ if(plane)return renderPlane(host,plane,data)
  const axes=[[0,1],[1,2],[0,2]], colors=introPlanes.map(p=>p[4])
  const range=(label,max,color)=>`<label style="--ink:${color}">${label}<output></output><input type="range" min="-${max}" max="${max}" value="0" aria-label="${label}"></label>`
  host.innerHTML=`<div class="mprTop"><strong>Шаг среза · 1 мм</strong><button>↺ Сбросить</button></div>
@@ -624,7 +635,7 @@ function motionArtifacts(text){
  ${artifactPair([
  ['still','Без заметного движения','Аксиальный срез. Различимы отдельные извилины и граница коры с белым веществом.'],
  ['moved','При движении головы','Срез того же участника. Контуры коры размыты, через изображение проходят полосы.']
- ],[[4,13,28,26],[4,76,23,54]],'В одной серии участник лежал неподвижно, а в другой по команде кивал головой. Верхняя стрелка показывает, где стало трудно различать извилины. Нижняя указывает на полосы, которые пересекают ткань мозга.')}
+ ],[[5,12,29,30],[87,93,53,78]],'В одной серии участник лежал неподвижно, а в другой по команде кивал головой. Верхняя стрелка показывает, где стало трудно различать извилины. Нижняя указывает на полосы, которые пересекают ткань мозга.')}
  <p>Обратите внимание на тёмные полости в центре — боковые желудочки. Их всё ещё можно узнать, хотя мелкие детали коры уже плохо видны. Именно поэтому даже небольшое движение иногда требует повторной съёмки.</p>`
 }
 function fieldArtifacts(text){
@@ -634,7 +645,7 @@ function fieldArtifacts(text){
  ${artifactPair([
  ['early','Раннее эхо','Сигнал в передних отделах мозга частично сохранён.'],
  ['late','Позднее эхо','На том же уровне над пазухами видна более широкая тёмная область.']
- ],[[12,9,47,30]],'Два изображения одного среза получили в ходе одной съёмки. Эхо — это отклик, который регистрирует томограф. На втором изображении его измерили позже. Найдите глаза вверху снимка и посмотрите на область между ними и чуть глубже. Стрелка указывает на участок, где потеря сигнала стала заметнее.')}
+ ],[[12,9,47,30]],'Два изображения одного среза получили в ходе одной съёмки. Эхо — это отклик, который регистрирует томограф. (А не я, персональный помощник Лэйн 😁) Найдите глаза вверху снимка и посмотрите на область между ними и чуть глубже. Стрелка указывает на участок, где потеря сигнала стала заметнее.')}
  <h2>В каких сериях это особенно заметно?</h2>
  <p><strong>DWI и функциональная МРТ.</strong> Для них часто используют быстрый способ сбора данных — эхопланарную съёмку (EPI). Она чувствительна к неоднородности поля. Контуры могут растягиваться, сжиматься или смещаться. На примере выше показана EPI для функциональной МРТ.</p>
  <p><strong>SWI и T2*.</strong> В этих сериях особенно заметна потеря сигнала. Та же чувствительность, которая помогает увидеть мелкие вены, может мешать рассмотреть нижнюю поверхность лобных долей рядом с пазухами.</p>`
@@ -648,11 +659,11 @@ function metalArtifacts(text){
  ['plain','Без брекетов','Сагиттальный срез головы. Видны губы, язык и нёбо.'],
  ['braces','Со стальными брекетами','У того же участника тёмная область закрывает часть полости рта, контуры языка и нёба искажены.']
  ],[[6,44,21,72],[61,83,41,81]],'Снимки одного добровольца получили при 3 Тл. Проследите контур нёба от передних зубов к глотке. Первая стрелка указывает на выпадение сигнала в передней части рта, вторая — на искажённый контур над языком.')}
- <p>Размер артефакта зависит от материала, формы предмета и настроек съёмки. Даже если с конкретной конструкцией разрешено пройти МРТ, она может ухудшить видимость нужной области. Безопасность устройства проверяют до исследования.</p>`
+ <p>Размер артефакта зависит от материала, формы предмета и настроек съёмки. Даже если с конкретной конструкцией разрешено пройти МРТ, она может ухудшить видимость нужной области.</p>`
 }
 function artifactRefs(n){
  const refs=[
- ['Á. Nárai и соавт. · MR-ART, Scientific Data, 2022, рис. 1. Аксиальные срезы STAND и HM2','10.1038/s41597-022-01694-8'],
+ ['Á. Nárai и соавт. · MR-ART, Scientific Data, 2022, рис. 1. Аксиальные срезы STAND и HM2, повёрнуты на 90°','10.1038/s41597-022-01694-8'],
  ['D. Kang и соавт. · Sensors, 2023, рис. 2. Первый и третий отклики одной серии','10.3390/s23094329'],
  ['M. Sonesson и соавт. · Imaging Science in Dentistry, 2021, рис. 2. Панели B и A','10.5624/isd.20200199']
  ]
@@ -660,4 +671,135 @@ function artifactRefs(n){
  return `<p><a href="https://doi.org/${doi}" target="_blank" rel="noopener">${title} ↗</a></p>
  <p>Фрагменты опубликованного рисунка с русскими подписями и отключаемыми стрелками. Лицензия <a href="https://creativecommons.org/licenses/${n===3?'by-nc/3.0':'by/4.0'}/">${n===3?'CC BY-NC 3.0':'CC BY 4.0'}</a>.</p>`+
  (n===2?`<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6593278/">Искажения при диффузионной МРТ</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3805391/">Принципы SWI</a></p>`:'')
+}
+
+// Topic 3.1. Atlas axes increase toward the patient's left, posterior and superior.
+function planeLesson(text,n){
+ const hints=[
+  'На этом срезе R обозначает правую сторону человека, L — левую. Лобные доли находятся вверху изображения.',
+  'Метка A обозначает переднюю часть головы, P — заднюю. Метки R и L на шкале показывают направление прокрутки.',
+  'R и L обозначают правую и левую стороны человека. Верх изображения соответствует верхней части головы.'
+ ]
+ return `<p>${text}</p><div class="planeStack" role="region" aria-label="Просмотр срезов">Загрузка серии Т1…</div><p>${hints[n-1]}</p>`
+}
+function obliqueLesson(text){
+ return `<p>${text}</p>
+ <h2>Зачем смотреть с трёх сторон?</h2>
+ <p>Представьте, что вы прослеживаете боковой желудочек. На аксиальных срезах видно, насколько далеко он тянется от лба к затылку. На корональных удобно сравнить высоту и ширину правого и левого желудочков. Сагиттальные помогают проследить изгиб полости сбоку.</p>
+ <p>Врач может просмотреть один объём данных в трёх плоскостях, если его сняли с достаточной детализацией по всем направлениям. Именно так устроен этот просмотрщик. В других случаях нужные серии снимают отдельно. Выбор плоскостей зависит от задачи исследования.</p>
+ <h2>Когда нужен косой срез?</h2>
+ <p>Не все структуры мозга идут вдоль стандартных плоскостей. Например, чтобы рассмотреть гиппокамп в поперечнике, плоскость среза наклоняют перпендикулярно его длинной оси.</p>
+ <p>Ниже — пример наклона корональной плоскости. Измените угол и проследите, как движется линия на боковом виде. При 0° срез снова станет корональным.</p>
+ <div class="planeStack" role="region" aria-label="Наклон плоскости среза">Загрузка серии Т1…</div>
+ <p>Угол здесь выбран для демонстрации. При исследовании гиппокампа его подбирают по анатомии конкретного человека.</p>`
+}
+function planeRefs(n){
+ return resources([4])+`<p>A. Babayan и соавт. · MPI-Leipzig Mind-Brain-Body, OpenNeuro ds000221, sub-010001, ses-02, CC0. Серия T1 MP2RAGE с шагом 1 мм. Уменьшен фоновый шум, скорректирована яркость, обрезаны края. В исходных открытых данных часть лица скрыта для обезличивания.</p>`+
+ (n===4?`<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3032195/">Построение срезов из трёхмерного объёма</a></p>
+ <p><a href="https://www.ilae.org/files/ilaeGuideline/RecommendationsForUseOf-StructuralMRI-Bernasconi_et_al-2019-Epilepsia.pdf#page=6">Рекомендации ILAE · ориентация срезов для изучения гиппокампа</a></p>`:'')
+}
+function renderPlane(host,n,data){
+ const oblique=n===4
+ const [title,min,max,initial,from,to]=[
+  ['Аксиальный срез',36,164,100,'Снизу','Вверх'],
+  ['Сагиттальный срез',16,158,87,'R · Справа','Слева · L'],
+  ['Корональный срез',64,200,114,'Спереди','Назад'],
+  ['Косой срез',-35,35,18,'−35°','+35°']
+ ][n-1]
+ const side=n===2
+ const name=oblique?'Угол наклона':'Номер среза'
+ host.innerHTML=`
+ <div class="planeTop"><strong>Т1 · MP2RAGE</strong><span>${title}</span></div>
+ <div class="planeWork">
+ <div class="planeImage">
+ <span>${side?'A':'R'}</span><canvas width="232" height="232" aria-label="${title} мозга"></canvas><span>${side?'P':'L'}</span></div>
+ <div class="planeLocator"><canvas width="232" height="232" aria-label="Положение среза на ${side?'аксиальном':'сагиттальном'} изображении"></canvas>
+ <strong>${side?'Вид снизу':'Вид сбоку'}</strong>
+ <div>Линия показывает положение среза</div></div></div>
+ <div class="planeControls">
+ <div class="planeTop"><output></output><button type="button" class="planeReset">↺ Сбросить</button></div>
+ <div class="planeTrack"><button type="button" aria-label="${oblique?'Уменьшить угол':'Предыдущий срез'}">−</button>
+ <input type="range" min="${oblique?min:1}" max="${oblique?max:max-min+1}" aria-label="${name}">
+ <button type="button" aria-label="${oblique?'Увеличить угол':'Следующий срез'}">+</button></div>
+ <div class="planeTop"><span>${from}</span><span>${to}</span></div>
+ </div>
+ <div class="planeHint">${oblique?'Меняйте угол':'Листайте срезы'} ползунком, колёсиком мыши или движением пальца по снимку.</div>`
+ const [main,guide]=Array.from(host.querySelectorAll('canvas'),el=>el.getContext('2d'))
+ const slider=host.querySelector('input'),out=host.querySelector('output')
+ const [back,next]=host.querySelectorAll('.planeTrack button')
+ const frame=main.createImageData(232,232)
+ const stride=176*220
+ function paint(ctx,mode,level){
+  const angle=level*Math.PI/180,s=Math.sin(angle),c=Math.cos(angle)
+  let k=0
+  for(let j=0;j<232;j++){
+   const h=116-j
+   for(let i=0;i<232;i++){
+    const x=mode===2?level:i-29
+    const y=mode===1?j-6:mode===2?i-6:mode===3?level:114+h*s
+    const z=mode===1?level:mode===4?88+h*c:88+h
+    let value=0
+    if(x>=0&&x<176&&y>=0&&y<220&&z>=0&&z<176){
+     const idx=x+176*Math.floor(y)+stride*Math.floor(z)
+     if(mode===4&&y<219&&z<175){
+      const a=y%1,b=z%1
+      value=(1-b)*((1-a)*data[idx]+a*data[idx+176])+b*((1-a)*data[idx+stride]+a*data[idx+stride+176])
+     }else value=data[idx]
+    }
+    frame.data[k++]=value;frame.data[k++]=value;frame.data[k++]=value;frame.data[k++]=255
+   }
+  }
+  ctx.putImageData(frame,0,0)
+ }
+ paint(guide,side?1:2,side?100:87)
+ const background=guide.getImageData(0,0,232,232)
+ function redraw(){
+  const value=Number(slider.value),level=oblique?value:min+value-1
+  const label=oblique?'Наклон '+level+'°':'Срез '+value+' из '+slider.max
+  out.textContent=label
+  slider.setAttribute('aria-valuetext',label)
+  if(oblique)host.querySelector('.planeTop span').textContent=level?title:'Корональный срез'
+  back.disabled=level===min;next.disabled=level===max
+  paint(main,n,level)
+  guide.putImageData(background,0,0)
+  guide.strokeStyle='#89f3dd';guide.lineWidth=2
+  guide.beginPath()
+  if(n===1){guide.moveTo(6,204-level);guide.lineTo(226,204-level)}
+  else if(oblique){
+   const dx=Math.sin(level*Math.PI/180)*110,dy=Math.cos(level*Math.PI/180)*110
+   guide.moveTo(120+dx,116-dy);guide.lineTo(120-dx,116+dy)
+  }else{
+   const x=level+(side?29:6)
+   guide.moveTo(x,6);guide.lineTo(x,226)
+  }
+  guide.stroke()
+ }
+ function set(value){slider.value=value;redraw()}
+ function step(d){set(+slider.value+d)}
+ const reset=()=>set(oblique?initial:initial-min+1)
+ slider.oninput=redraw
+ host.querySelector('.planeReset').onclick=reset
+ back.onclick=()=>step(-1)
+ next.onclick=()=>step(1)
+ const canvas=main.canvas
+ let delta=0
+ canvas.addEventListener('wheel',e=>{
+  if(e.ctrlKey||!e.deltaY)return
+  const dir=Math.sign(e.deltaY)
+  if((dir>0&&next.disabled)||(dir<0&&back.disabled))return
+  e.preventDefault()
+  delta=(Math.sign(delta)===dir?delta:0)+e.deltaY*(e.deltaMode?20:1)
+  if(Math.abs(delta)>=25){step(dir);delta=0}
+ },{passive:false})
+ canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId)
+  const start=+slider.value
+  canvas.onpointermove=m=>{
+   if(m.pointerId!==e.pointerId)return
+   const dy=e.clientY-m.clientY,dx=m.clientX-e.clientX
+   set(start+Math.round((Math.abs(dy)>Math.abs(dx)?dy:dx)/5))
+  }
+ }
+ canvas.onlostpointercapture=()=>canvas.onpointermove=null
+ reset()
 }

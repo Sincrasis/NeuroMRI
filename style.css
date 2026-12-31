@@ -354,3 +354,38 @@ body:has(dialog[open]){overflow:hidden}
 .artifactScan svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #000);pointer-events:none}
 .artifactTool.hideMarks svg{display:none}
 .artifactTool label{width:fit-content;margin:14px auto 0;padding:7px 10px}
+
+/* Interactive 3.1 stacks */
+@media(min-width:901px){
+ .introTabs:has(a:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));font-size:clamp(14px,1.3vw,16px)}
+ .introTabs:has(a:nth-child(4)) a{height:100%;gap:8px}
+}
+.planeStack{background:#050409;border:1px solid var(--line);border-radius:20px;margin:26px 0 18px;padding:20px 26px;color:var(--low)}
+.planeTop,.planeTrack,.planeImage{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.planeTop strong,.planeLocator strong,.planeTop output{color:var(--c);font-weight:750}
+.planeTop output{font-variant-numeric:tabular-nums}
+.planeWork{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;gap:20px;margin:18px 0}
+.planeWork canvas{width:100%;display:block}
+.planeImage{background:black;padding:0 12px;color:#8ce5d2;font-size:19px;font-weight:800;border-radius:12px;min-width:0}
+.planeImage canvas{min-width:0;max-width:min(100%,52vh);cursor:ns-resize;touch-action:none;user-select:none}
+.planeLocator{text-align:center;font-size:14px;max-width:250px;justify-self:center}
+.planeLocator canvas{margin-bottom:10px}
+.planeLocator strong{color:#8ce5d2}
+.planeControls{border-top:1px solid var(--line);padding-top:12px}
+.planeReset{padding:7px 0}
+.planeTrack button{width:42px;height:42px;border-radius:10px;border:1px solid #534960;font-size:24px;color:var(--c)}
+.planeTrack button:disabled{opacity:.35}
+.planeTrack input[type=range]{appearance:auto;background:none;accent-color:var(--c);border:0;height:38px;cursor:pointer;margin:0;padding:0}
+.planeControls .planeTop:last-child{padding:0 54px;font-size:14px}
+.planeHint{margin-top:16px;text-align:center;font-size:14px}
+@media(max-width:680px){
+ .planeStack{padding:14px 10px;font-size:14px}
+ .planeTop{gap:4px;flex-wrap:wrap}
+ .planeWork{grid-template-columns:1fr;gap:10px;margin:10px 0}
+ .planeImage{gap:0;padding:0 5px;font-size:16px}
+ .planeLocator{display:grid;grid-template-columns:105px 1fr;max-width:330px;column-gap:12px;text-align:left;font-size:13px}
+ .planeLocator canvas{grid-row:span 2;margin:0}
+ .planeLocator strong{align-self:end}
+ .planeControls .planeTop:last-child{padding:0 32px}
+ .planeHint{font-size:13px}
+}

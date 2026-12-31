@@ -143,19 +143,11 @@ const links=[
  ['MedlinePlus · Brain Diseases','https://medlineplus.gov/braindiseases.html']
 ]
 const resources=ids=>ids.map(i=>'<a class="row" href="'+links[i][1]+'" target="_blank" rel="noopener">'+links[i][0]+badge('arrow-up-right')+'</a>').join('')
-function coverInfo(){modal('Плоскости сканирования','<p>А. Бабаян и соавторы. MPI-Leipzig Mind-Brain-Body, OpenfMRI ds000221, CC0. Для трёх срезов одного исследования использована серия T1 (sub-010001, ses-02). Для показа уменьшен фоновый шум, настроены яркость и оттенок, края обрезаны.</p>'+resources([4])+row('Плоскости сканирования','topic(14)'))}
-let planeIndex=2
-function turn(d){
- if(d)return go('topic-14-'+((planeIndex+d+4)%3+1))
- planeIndex=(planeIndex+d+3)%3
- let name=['Сагиттальный','Корональный','Аксиальный'][planeIndex]+' срез'
- $('#cover').src='brain'+planeIndex+'.png';$('#cover').alt=name+' мозга';$('#caption').textContent=name
-}
 function countTopics(n){return n+(n<5?' темы':' тем')}
 function buildIndex(){
  $('#chapters').innerHTML=chapters.map(([chapter,...names],c)=>
  '<details id="ch'+c+'"><summary><span class="chapterIcon">'+badge(symbols[c])+'</span><span class="chName"><span>'+roman[c]+'. </span>'+chapter+'</span><span class="tally">'+countTopics(names.length)+'</span>'+badge('chevron-down')+'</summary><div class="topics">'+
- topics.filter(t=>t.c===c).map(t=>'<div class="topic"><a href="#topic-'+t.id+'"><b>'+(c+1)+'.'+(t.j+1)+'</b>'+esc(t.title)+badge('arrow-right')+'</a><ul>'+[0,2,4].map((k,j)=>'<li><a href="#topic-'+t.id+'-'+(j+1)+'">'+esc(t.parts[k])+'</a></li>').join('')+'</ul>'+(t.id===23?'<a class="direct" href="#stroke">Открыть урок со снимками →</a>':t.id===40?'<a class="direct" href="#case">Исследовать срезы →</a>':'')+'</div>').join('')+
+ topics.filter(t=>t.c===c).map(t=>'<div class="topic"><a href="#topic-'+t.id+'"><b>'+(c+1)+'.'+(t.j+1)+'</b>'+esc(t.title)+badge('arrow-right')+'</a><ul>'+Array.from({length:t.parts.length/2},(_,j)=>j*2).map((k,j)=>'<li><a href="#topic-'+t.id+'-'+(j+1)+'">'+esc(t.parts[k])+'</a></li>').join('')+'</ul>'+(t.id===23?'<a class="direct" href="#stroke">Открыть урок со снимками →</a>':t.id===40?'<a class="direct" href="#case">Исследовать срезы →</a>':'')+'</div>').join('')+
  '<div class="extra"></div><button class="add" onclick="editor('+c+')">'+badge('plus')+'Добавить материал</button></div></details>').join('')
  refreshExtras()
 }
@@ -198,22 +190,15 @@ function otherLesson(t){
 function readTopic(t,part){
  const reader=$('#reader')
  reader.classList.add('introPage')
- renderIntro(t,Number(part||1))
- if(t.id===14){
-  $('#compare').hidden=false
-  reader.querySelector('.introTabs').after($('#compare'))
-  planeIndex=[2,0,1][Number(part||1)-1]
-  turn(0)
- }
+ const n=Number(part||1)
+ renderIntro(t,n<=t.parts.length/2?n:1)
 }
 function route(){
  $('#reader audio')?.pause()
  if(toc.open)toc.close()
- $('#compare').hidden=true
- document.body.append($('#compare'))
  if(dlg.open)dlg.close()
  if(viewer.classList.contains('big'))$('#full').click()
- const hash=location.hash.slice(1),m=hash.match(/^topic-(\d+)(?:-([123]))?$/),ch=hash.match(/^chapter-([1-7])$/),t=m&&topics.find(item=>item.id===(({4:3,7:8,9:8,10:8,11:8})[m[1]]||Number(m[1]))),stroke=['stroke','case'].includes(hash)
+ const hash=location.hash.slice(1),m=hash.match(/^topic-(\d+)(?:-([1-9]))?$/),ch=hash.match(/^chapter-([1-7])$/),t=m&&topics.find(item=>item.id===(({4:3,7:8,9:8,10:8,11:8})[m[1]]||Number(m[1]))),stroke=['stroke','case'].includes(hash)
  $('header').hidden=!t&&!stroke;$('#start').hidden=!!t||stroke;$('#reader').hidden=!t;$('#stroke').hidden=!stroke
  document.title='NeuroMRI — '+(t?t.title:stroke?'Ишемический инсульт':'Введение в магнитно-резонансную томографию. Краткий курс для нейробиологов')
  window.scrollTo(0,0)
