@@ -45,3 +45,11 @@
 - intro/orbit-*.png — R. D. S. Pitceathly и соавт., [рис. 2 A, C](https://doi.org/10.1007/s00330-015-3801-5), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), только для некоммерческого использования.
 - intro/pre.png и intro/post.png — M. Absinta и соавт., [рис. 1](https://doi.org/10.7554/eLife.29738), CC0.
 - Фотографии без изменений. [Magnevist Bottle](https://commons.wikimedia.org/wiki/File:Magnevist_Bottle.JPG) — Zereshk, общественное достояние. [Omniscan nima](https://commons.wikimedia.org/wiki/File:Omniscan_nima.JPG) — زرشک, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+## Тема 2.3
+
+В каждой паре показаны фрагменты одного опубликованного рисунка с подписями на русском языке. Стрелки наложены в браузере.
+
+- intro/still.png и moved.png — Á. Nárai и соавторы, [MR-ART, рис. 1](https://doi.org/10.1038/s41597-022-01694-8), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- intro/early.png и late.png — D. Kang и соавторы, [Sensors, рис. 2](https://doi.org/10.3390/s23094329), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- intro/plain.png и braces.png — M. Sonesson и соавторы, [Imaging Science in Dentistry, рис. 2](https://doi.org/10.5624/isd.20200199), [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/), только для некоммерческого использования.
