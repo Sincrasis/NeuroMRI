@@ -814,6 +814,8 @@ const mriViews={
  s89:[220,176,'Сагиттальная плоскость · T1 MP2RAGE'],
  post:[450,437.5,'Корональная плоскость · T1 MPRAGE после контраста'],
  'seq-t2':[300,372,'Аксиальная плоскость · T2'],
+ 'pc-plan':[364,337,'Сагиттальная проекция · 3D-фазово-контрастная МР-ангиография'],
+ 'pc-velocity':[364,337,'Косой аксиальный срез · Фазово-контрастная МРТ (PC Velocity)'],
  tof:[180,202.5,'Аксиальная проекция · Времяпролётная МР-ангиография (TOF) · Проекция максимальной интенсивности (MIP)'],
  veins:[180,202.5,'Аксиальная проекция · SWI · Из серии срезов выбраны самые тёмные точки, чтобы лучше показать вены.'],
  csf:[250,270,'Сагиттальная плоскость · фазово-контрастная cine-МРТ'],
@@ -848,7 +850,7 @@ const anatomyPages={
  '20-3':{sources:['full','layers'],images:[['seq-t2','Стрелки показывают поверхность коры у границы с ликвором. По этому контуру проходит мягкая оболочка, отдельно её здесь не различить.',[[20,127,68,147],[282,156,232,140]]]]},
  '21-1':{sources:['full','angio'],images:[arteries]},
  '21-2':{sources:['full','dura'],images:[['veins','Тёмные ветвящиеся линии на SWI — вены.',[[37,93,76,73],[139,94,101,76]]],sinus]},
- '21-3':{sources:['full','angio','venogram'],before:[
+ '21-3':{sources:['full','angio','venogram','pc'],before:[
   'Чтобы увидеть артерии и вены, иногда достаточно того, что кровь движется. Как это помогает обойтись без контрастного препарата?',
   'Посмотрите на светлые ветви артерий. Во время съёмки томограф несколько раз подряд посылает радиоимпульсы в один и тот же слой. Сигнал от неподвижных тканей постепенно слабеет. В сосуды постоянно поступает кровь, которая ещё не успела получить столько импульсов. Её сигнал ярче, поэтому сосуды хорошо видны на тёмном фоне. Такой способ съёмки называют времяпролётной ангиографией (TOF, от английского «time of flight»).'
  ],
@@ -856,6 +858,9 @@ const anatomyPages={
   'Как на одном изображении поместились сосуды с разных срезов? Представьте, что вы положили срезы друг на друга. В каждой точке будущей картинки компьютер просматривает всю стопку в глубину и выбирает самую яркую точку. Так можно проследить изгиб артерии, даже если она переходит с одного среза на другой. Полученное изображение называют проекцией максимальной интенсивности (MIP).',
   'А как увидеть вены? При исследовании вен — венографии — можно использовать тот же принцип, что и при изучении движения ликвора. Томограф дважды измеряет сигнал, каждый раз немного по-разному изменяя магнитное поле. У движущейся крови возникает сдвиг между двумя сигналами. По нему можно определить скорость и направление кровотока. Такой способ съёмки называют фазово-контрастной МРТ.',
   'Если кровь течёт медленно, участок сосуда может быть плохо виден. Иногда для уточнения картины вводят контрастный препарат.'
+ ],flowImages:[
+  ['pc-plan','A · Зелёная линия показывает, где измеряли скорость кровотока в голове. Жёлтая линия отмечает другой срез на шее.',[[317,41,270,77]]],
+  ['pc-velocity','B · Карта скорости кровотока. Белые стрелки справа указывают на прямой синус (SS) и верхний сагиттальный синус (SSS).',[]]
  ]},
  '22-1':{sources:['child'],images:[['child4','4 месяца',[[25,42,68,67]]],['child12','1 год',[[25,42,57,69]]],['child72','6 лет',[[25,42,67,65]]]],
  after:'Сравните белое вещество рядом с передними рогами боковых желудочков у трёх детей. По мере созревания оно становится темнее на T2. На сигнал влияют и накопление миелина, и изменение содержания воды. Саму оболочку отдельного аксона здесь увидеть нельзя.'},
@@ -867,20 +872,28 @@ const anatomyPages={
 
 function anatomyLesson(page,text){
  const paragraphs=value=>value?(Array.isArray(value)?value:value.split('\n')).map(s=>'<p>'+esc(s)+'</p>').join(''):''
- const figures=page.images.map(([name,caption,arrows],i)=>{
+ function plate(images){
+ const figures=images.map(([name,caption,arrows],i)=>{
   const [w,h,mode]=mriViews[name]
   const file=name==='sulci'?'sulci.jpg':name+'.png'
   const media=name==='csf'?`<video width="500" height="540" aria-label="Пульсация ликвора" controls playsinline loop muted preload="auto" src="${introSrc('csf.mp4')}"></video>`:`<img alt="${esc(caption)}" src="${introSrc(file)}" width="${w}" height="${Math.round(h)}">`
   return `<figure><div class="mrFrame">${media}
    <svg aria-hidden="true" viewBox="0 0 ${w} ${h}">
-    <defs><marker id="mrTip${i}" orient="auto" markerWidth="5" markerHeight="5" refX="5" refY="2.5"><path d="M0 0L5 2.5L0 5Z" fill="#ffdb75"/></marker></defs>
-    ${arrows.map(([x,y,u,v])=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke-width="${w/110}" stroke="#ffdb75" marker-end="url(#mrTip${i})"/>`).join('')}
+    <defs><marker id="mrTip${images[0][0]}-${i}" orient="auto" markerWidth="5" markerHeight="5" refX="5" refY="2.5"><path d="M0 0L5 2.5L0 5Z" fill="#ffdb75"/></marker></defs>
+    ${arrows.map(([x,y,u,v])=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke-width="${w/110}" stroke="#ffdb75" marker-end="url(#mrTip${images[0][0]}-${i})"/>`).join('')}
    </svg></div>
    <figcaption><strong>${esc(caption)}</strong><span>${mode}</span></figcaption></figure>`
  }).join('')
- return paragraphs(text)+paragraphs(page.before)+`<section class="mrPlate">
+ return `<section class="mrPlate">
  <label><input type="checkbox" checked>Показать стрелки</label>
- <div class="mrSet" style="--columns:${page.images.length}">${figures}</div></section>`+paragraphs(page.after)
+ <div class="mrSet" style="--columns:${images.length}">${figures}</div></section>`
+ }
+ const main=paragraphs(text)+paragraphs(page.before)+plate(page.images)+paragraphs(page.after)
+ if(!page.flowImages)return main
+ return main+'<h2>Венография · PC Velocity</h2>'+
+  paragraphs('По венозным синусам кровь оттекает от мозга к сердцу. Найдите на снимке A светлую дугу вдоль свода черепа — верхний сагиттальный синус. В месте пересечения с зелёной линией его можно увидеть в поперечном сечении на снимке B.')+
+  plate(page.flowImages)+
+  paragraphs('На карте B оттенок серого показывает скорость и направление движения крови через плоскость среза. В этом исследовании поток к сердцу показан тёмным, а в обратном направлении — светлым. Поэтому внизу видны тёмные точки венозных синусов, а вверху — светлые точки артерий. Белые стрелки и буквы входят в исходный рисунок.')
 }
 function anatomyRefs(page){
  const sources={
@@ -894,13 +907,14 @@ function anatomyRefs(page){
  layers:['https://pmc.ncbi.nlm.nih.gov/articles/PMC7121769/','Мозговые оболочки на МРТ'],
  full:['https://doi.org/10.3389/fnins.2026.1811488','N. E. Fullerton и соавт. · Frontiers in Neuroscience, рис. 11'],
  angio:['https://pmc.ncbi.nlm.nih.gov/articles/PMC6708018/','Бесконтрастная МР-ангиография'],
+ pc:['https://doi.org/10.3390/biomedicines13051106','Monnier и соавт. · Biomedicines, 2025, рис. 3A и 3B. Сохранены обозначения авторов'],
  venogram:['https://pmc.ncbi.nlm.nih.gov/articles/PMC8415042/','Методы МР-венографии'],
  child:['https://doi.org/10.1007/s00247-021-05109-5','F. Kühne и соавт. · Pediatric Radiology, рис. 5, ряд T2'],
  variation:['https://doi.org/10.1038/srep42033','Wei и соавт. · Scientific Reports, рис. 1, варианты парапоясной борозды']
  }
  return resources([7])+page.sources.map(key=>{
   const [url,title]=sources[key]
-  const credit=['flow','full','child','variation'].includes(key)?' · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. '+(key==='variation'?'Добавлены стрелки.':'Изменено кадрирование, добавлены стрелки.'):''
+  const credit=['pc','flow','full','child','variation'].includes(key)?' · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. '+(key==='variation'?'Добавлены стрелки.':'Изменено кадрирование, добавлены стрелки.'):''
   return `<p><a href="${url}">${title}</a>${credit}</p>`
  }).join('')
 }
