@@ -288,3 +288,28 @@ body:has(dialog[open]){overflow:hidden}
 #compare{overflow:hidden}
 #compare .scanbox:before{inset:0}
 #compare .planes{gap:6px}
+
+/* Safety lesson */
+.safetyExamples,.callDemo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin:26px 0;padding:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(115deg,#20192d,#110f17)}
+.safetyExamples>div{display:flex;flex-direction:column}
+.safetyExamples>div+div{border-left:1px solid #463856;padding-left:28px}
+.safetyExamples span,.callConsole>span{font-size:14px;color:var(--low)}
+#reader .safetyExamples p{font-size:16px}
+.safetyExamples a{align-self:start;margin-top:auto;padding-top:20px;font-weight:700}
+.callDemo{grid-template-columns:1fr 1.5fr;align-items:center}
+.callBulb{display:flex;flex-direction:column;color:var(--c);font-weight:750}
+.callBulb svg{width:min(100%,240px)}
+.callBulb span,.resetCall{padding:9px 18px;border:1px solid #8266aa;border-radius:12px}
+.rubber{transform-origin:90px 78px;transition:transform .18s}
+.calling .rubber,.callBulb:active .rubber{transform:scale(1,.68)}
+.callConsole{background:#090810;border-radius:14px;padding:22px;min-height:235px;color:#d4cbdf}
+.callConsole strong{display:block;font-size:21px;margin:16px 0 8px}
+.callConsole strong:before{content:'';display:inline-block;width:11px;height:11px;background:currentColor;border-radius:50%;margin-right:12px}
+.calling .callConsole strong{color:#ffbf90}
+.resetCall{margin-top:16px;font-size:14px}
+.resetCall[hidden]{display:none}
+@media(max-width:720px){
+ .safetyExamples,.callDemo{grid-template-columns:1fr;padding:18px;gap:22px}
+ .safetyExamples>div+div{border:0;border-top:1px solid #463856;padding:20px 0 0}
+ .callConsole{min-height:0;padding:16px}
+}

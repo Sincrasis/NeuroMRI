@@ -11,9 +11,11 @@ function renderIntro(t,n){
  const lessons={
   1:[signalLesson,seriesLesson,contrastLesson],
   2:[magnetLesson,gradientLesson,receiverLesson],
-  3:[teslaLesson,fieldLesson,settingsLesson]
+  3:[teslaLesson,fieldLesson,settingsLesson],
+  5:[screeningLesson,implantLesson,protectionLesson]
  }
- const {related='',refs=''}=t.id>3?otherLesson(t):{refs:[introRefs,scannerRefs,fieldRefs][t.id-1](n)}
+ const refBuilder={1:introRefs,2:scannerRefs,3:fieldRefs,5:safetyRefs}[t.id]
+ const {related='',refs=''}=refBuilder?{refs:refBuilder(n)}:otherLesson(t)
  const text=t.parts[n*2-1]
  const body=lessons[t.id]?lessons[t.id][n-1](text):`<p>${esc(text)}</p>`
  root.innerHTML=`
@@ -27,6 +29,7 @@ function renderIntro(t,n){
  if(t.id===2&&n===2) setupGradient(root)
  if(t.id===1&&n===2) startSlices(root.querySelector('.mpr'))
  if(t.id===3&&n===2) setupFields(root)
+ if(t.id===5&&n===3) setupCallDemo(root)
  root.querySelectorAll('.scanStrip button').forEach(button=>button.onclick=()=>{
   const img=button.querySelector('img')
   modal(img.alt,`<img style="width:100%;max-height:70vh;object-fit:contain;background:black" src="${img.src}" alt="${img.alt}">`)
@@ -390,4 +393,105 @@ function fieldRefs(n){
  <p>Оба рисунка опубликованы по лицензии <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Показаны отдельные фрагменты с русскими подписями. Увеличения взяты из публикации.</p>
  <p><a href="https://doi.org/10.1038/s41597-019-0254-8">B. L. Edlow и соавт. 7 Tesla MRI of the ex vivo human brain at 100 micron resolution</a>. Scientific Data, 2019.</p>`:'')+
  (n===2||n===3?'<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11673481/">How to Implement Clinical 7T MRI—Practical Considerations and Experience with Ultra-High-Field MRI</a>. Обзор артефактов при 7 Тл.</p>':'')
+}
+
+// Topic 1.4. The questionnaires are public blank forms, with no patient input.
+function screeningLesson(text){
+ return `<p>${text}</p>
+ <h2>О чём спрашивают в анкете?</h2>
+ <p>Сравните два бланка. В одном вопрос об имплантах объединяет несколько видов устройств, в другом отдельно упомянуты даже провода кардиостимулятора. Ниже вопросы переданы сокращённо.</p>
+ <div class="safetyExamples">
+ <div><h3>Детская больница Святой Ольги</h3><span>Санкт-Петербург · на русском</span>
+ <p>Есть ли кардиостимулятор или другой электронный, механический либо магнитный имплант?</p>
+ <p>Были ли ранения глаза металлической стружкой или осколком?</p>
+ <a href="https://dgbso.ru/wp-content/uploads/2019/01/%D0%90%D0%BD%D0%BA%D0%B5%D1%82%D0%B0-%D0%BD%D0%B0-%D0%9C%D0%A0%D0%A2.pdf" target="_blank" rel="noopener">Открыть анкету PDF ↗</a></div>
+ <div><h3>Oregon Health &amp; Science University</h3><span>США · на русском и английском</span>
+ <p>Имплантировали ли вам кардиостимулятор или его электроды?</p>
+ <p>Работали ли вы с металлом? Могла ли частица попасть в глаз при сварке или шлифовании?</p>
+ <a href="https://www.ohsu.edu/sites/default/files/2020-10/Diagnostic%20Radiology%20MRI%20Questionaire%20for%20Eovist%20contrast%2009042020-%20Russian.pdf" target="_blank" rel="noopener">Открыть анкету PDF ↗</a></div></div>
+ <p><strong>Формулировки разные, цель одна.</strong> Сотрудникам нужно заранее узнать, какие предметы или устройства могут оказаться в магнитном поле. Если вы не уверены в ответе, скажите об этом сотруднику. Ответ «да» означает, что нужны уточнения.</p>
+ <h2>Что происходит с металлом?</h2>
+ <p><strong>Ещё до съёмки.</strong> Железо и некоторые виды стали сильно притягиваются к магниту. Такие материалы называют ферромагнитными. Незакреплённый предмет может развернуться и с большой скоростью полететь к туннелю. Даже маленький осколок в глазу опасен, если он сдвинется и повредит окружающие ткани.</p>
+ <p><strong>Во время съёмки.</strong> Радиочастотное поле может вызвать электрические токи в проводниках. Из-за этого металл и ткани рядом с ним могут нагреваться. Так возникает риск ожога даже у предмета, который почти не притягивается к магниту. Кроме того, металл может исказить изображение соседних тканей.</p>
+ <h2>А если есть татуировка?</h2>
+ <p>О татуировках и перманентном макияже стоит сообщить заранее. В области рисунка во время МРТ в редких случаях возникают жжение или отёк. Иногда пигмент мешает разглядеть ткани на снимке. Сама по себе татуировка обычно не препятствует исследованию.</p>
+ <p>Если во время съёмки кожа под рисунком заметно нагревается или начинает жечь, сразу сожмите сигнальную грушу. Не ждите окончания серии.</p>`
+}
+function implantLesson(text){
+ return `<p>${text}</p>
+ <h2>Почему особого внимания требует кардиостимулятор?</h2>
+ <p>Кардиостимулятор регистрирует электрическую активность сердца и при необходимости посылает импульсы по электродам. Некоторым людям собственный ритм не позволяет поддерживать достаточное кровообращение без такой помощи.</p>
+ <p>Помеху от томографа устройство может принять за собственное сокращение сердца и пропустить нужный импульс. Возможны также сбой настроек и нагрев ткани у кончика электрода. Особенно опасна пауза в стимуляции, если пациент от неё зависит.</p>
+ <h2>Когда МРТ возможна?</h2>
+ <p>Маркировка <strong>MR Conditional</strong> означает, что систему можно использовать в МР-среде при выполнении определённых условий. Важно, чтобы им соответствовала вся система, включая генератор и электроды. Например, разрешение на исследование при 1,5 Тл автоматически не распространяется на 3 Тл.</p>
+ <ol class="signalPath">
+ <li><strong>До сканирования</strong>Специалист проверяет устройство, заряд батареи и работу электродов, оценивает собственный ритм сердца и выбирает режим для МРТ. Если устройство совмещено с дефибриллятором, на время исследования отключают автоматическую терапию опасных быстрых аритмий.</li>
+ <li><strong>Во время сканирования</strong>Команда следит за ЭКГ, насыщением крови кислородом и артериальным давлением. На месте должны быть специалисты, обученные расширенной сердечно-лёгочной реанимации, и оборудование для экстренной помощи, включая наружный дефибриллятор.</li>
+ <li><strong>После сканирования</strong>Специалист повторно проверяет параметры устройства, восстанавливает рабочие настройки и убеждается, что система действует правильно.</li></ol>
+ <p>Даже для некоторых систем без маркировки MR Conditional исследование возможно в специализированном центре. Решение принимают кардиолог и команда МРТ после индивидуальной оценки риска.</p>
+ <h2>Какие смертельные случаи описаны?</h2>
+ <div class="safetyExamples">
+ <div><h3>Кислородный баллон</h3><span>США · 2001 год</span>
+ <p>Во время обследования шестилетнего ребёнка в кабинет внесли ферромагнитный кислородный баллон. Магнит притянул его к томографу. Ребёнок получил травму головы и умер через два дня.</p>
+ <a href="https://pubmed.ncbi.nlm.nih.gov/11575283/" target="_blank" rel="noopener">Статья в PubMed ↗</a></div>
+ <div><h3>Пациенты со стимуляторами</h3><span>Германия · 1992–2001 годы</span>
+ <p>В медицинском обзоре описаны шесть смертей при МРТ у пациентов с кардиостимуляторами. Во всех случаях обследование проходило без мониторинга. Точный механизм смерти установить не удалось.</p>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3345344/" target="_blank" rel="noopener">Обзор случаев ↗</a></div></div>
+ <p>Эти случаи показывают, зачем проверяют оборудование и наблюдают за пациентом. Для сравнения, в регистре MagnaSafe проанализировали 1 500 исследований при 1,5 Тл. Пациенты со стимуляторами или дефибрилляторами прошли предварительный отбор. Исследовали области вне грудной клетки. Во время МРТ смертей не зарегистрировали.</p>
+ <h2>Телефоны, смарт-часы и обычные часы</h2>
+ <p><strong>Телефон и смарт-часы</strong> содержат магниты и металлические детали. Устройство может притянуться к томографу, повредиться или создать помехи на снимке. Выключение питания и авиарежим не устраняют эти риски.</p>
+ <p><strong>Механические часы</strong> могут намагнититься и начать спешить или отставать даже после выхода из кабинета. У стрелочных кварцевых часов магнитное поле может нарушить работу двигателя и остановить стрелки. Любые наручные часы и телефон оставляют за пределами кабинета.</p>`
+}
+function protectionLesson(text){
+ return `<p>${text}</p>
+ <h2>Насколько шумно внутри томографа?</h2>
+ <p>Когда ток в градиентных катушках быстро меняется, они вибрируют. Слышны гул, щелчки и серии ударов, похожие на работу отбойного молотка. Между сериями может наступить тишина.</p>
+ <p>На одном из томографов 3 Тл исследователи измерили средний по энергии уровень шума за время разных серий. Получилось <strong>от 110 до 116 дБА</strong> до учёта защиты слуха. По громкости 110 дБА сопоставимы с очень громким концертом. Буква «А» означает, что измерение учитывает разную чувствительность слуха к разным частотам. Громкость зависит от аппарата и программы съёмки.</p>
+ <div class="scanSound"><strong>Как звучит МРТ</strong>
+ <audio controls preload="metadata" aria-label="Звук мобильного томографа" src="${introSrc('scanner.mp3')}"></audio>
+ Запись сделана снаружи мобильной установки. Она передаёт ритм, но по ней нельзя судить о громкости в туннеле. Начните с тихого звука.</div>
+ <h2>Как защищают слух?</h2>
+ <p>Громкий звук может повредить чувствительные волосковые клетки внутреннего уха. Риск зависит и от громкости, и от продолжительности воздействия.</p>
+ <div class="safetyExamples">
+ <div><h3>Беруши</h3><p>Мягкие вкладыши закрывают слуховой проход. Если вкладыш сидит неплотно, часть звука проходит мимо него.</p></div>
+ <div><h3>Защитные наушники</h3><p>Чашки плотно охватывают уши снаружи. В некоторых моделях через наушники можно услышать голос оператора.</p></div></div>
+ <p>Иногда используют оба средства одновременно. Защиту подбирают и проверяют до начала съёмки. Если беруша выпала или наушник сдвинулся, сразу сообщите оператору.</p>
+ <h2>Как позвать оператора?</h2>
+ <p>Перед исследованием в руку дают мягкую сигнальную грушу и показывают, как её сжать. Попробуйте сделать это на схеме.</p>
+ <div class="callDemo">
+ <button type="button" class="callBulb" aria-controls="callStatus">
+ <svg viewBox="0 0 220 145" aria-hidden="true">
+ <defs><radialGradient id="bulbPaint" cx=".35" cy=".24" r=".8"><stop stop-color="#f2e7ff"/><stop offset=".58" stop-color="#ba96f3"/><stop offset="1" stop-color="#694caa"/></radialGradient></defs>
+ <path d="M143 79C201 51 203 147 125 135S32 124 17 150" stroke="#9584b4" stroke-width="7" fill="none"/>
+ <rect x="134" y="67" width="26" height="22" rx="6" fill="#9283bb"/>
+ <path class="rubber" fill="url(#bulbPaint)" d="M145 66Q126 64 109 47C84 20 34 31 34 77C34 120 79 133 110 107Q126 91 145 90Z"/>
+ </svg><span>Сжать грушу</span></button>
+ <div class="callConsole"><span>Пульт оператора · учебная схема</span>
+ <div id="callStatus" role="status"><strong>Ожидание вызова</strong>Оператор следит за ходом исследования.</div>
+ <button type="button" class="resetCall" hidden>Повторить</button></div></div>
+ <p>В комнате оператора раздаётся сигнал вызова. В зависимости от модели на пульте может также загореться индикатор. Оператор приостанавливает съёмку, связывается с пациентом по переговорному устройству и при необходимости помогает выехать из туннеля.</p>
+ <p><strong>Груша вызывает сотрудника.</strong> Она не отключает главный магнит. Если стало больно, горячо, слишком громко или страшно, сожмите её сразу. Говорить поверх шума и ждать конца серии не нужно.</p>`
+}
+function setupCallDemo(root){
+ const demo=root.querySelector('.callDemo')
+ const bulb=demo.querySelector('.callBulb'),reset=demo.querySelector('.resetCall')
+ function setCall(active){
+  demo.classList.toggle('calling',active)
+  reset.hidden=!active
+  bulb.querySelector('span').textContent=active?'Вызов передан':'Сжать грушу'
+  demo.querySelector('#callStatus').innerHTML=active?
+   '<strong>Сигнал от пациента</strong>Оператор слышит вызов, останавливает серию и по связи уточняет самочувствие пациента.':
+   '<strong>Ожидание вызова</strong>Оператор следит за ходом исследования.'
+ }
+ bulb.onclick=()=>{root.querySelector('audio').pause();setCall(true)}
+ reset.onclick=()=>{setCall(false);bulb.focus()}
+}
+function safetyRefs(n){
+ const lists=[
+  [['Подготовка к МРТ · RadiologyInfo','https://www.radiologyinfo.org/en/info/how-to-prepare-for-mri-exam'],['Магнитное поле и нагрев · FDA','https://www.fda.gov/radiation-emitting-products/mri-magnetic-resonance-imaging/benefits-and-risks'],['Татуировки и МРТ · FDA','https://www.fda.gov/consumers/consumer-updates/think-you-ink-tattoo-safety']],
+  [['МРТ и сердечные устройства · American College of Cardiology','https://www.acc.org/Latest-in-Cardiology/Articles/2024/05/21/10/30/Current-State-of-MRI-With-Cardiac-Devices'],['Регистр MagnaSafe · NEJM, 2017','https://pubmed.ncbi.nlm.nih.gov/28225684/'],['Личные вещи и электроника · RadiologyInfo','https://www.radiologyinfo.org/en/info/how-to-prepare-for-mri-exam'],['Как магнитное поле влияет на часы · Seiko','https://www.seikowatches.com/us-en/customerservice/faq/care-maintenance-5']],
+  [['Защита слуха и связь с персоналом · NHS','https://www.nhs.uk/tests-and-treatments/mri-scan/'],['Измерения шума томографа 3 Тл · PubMed','https://pubmed.ncbi.nlm.nih.gov/17378177/'],['Шум и повреждение слуха · NIDCD','https://www.nidcd.nih.gov/health/noise-induced-hearing-loss'],['Сигнальная груша · George Mason University','https://www.jacklab.chss.gmu.edu/mri']]
+ ]
+ return lists[n-1].map(([title,url])=>`<a class="row" href="${url}" target="_blank" rel="noopener">${title}${badge('arrow-up-right')}</a>`).join('')+
+ (n===3?`<p>Запись · Andy Mabbett, <a href="https://commons.wikimedia.org/wiki/File:MRI_-_2020-03-22_-_Andy_Mabbett.ogg">MRI, 22 марта 2020</a>. Переведена в MP3, громкость снижена на 5 дБ. Оригинал и обработанная запись доступны по лицензии <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`:'')
 }
